@@ -1,0 +1,102 @@
+{
+  "title": "Seven Kilowatts",
+  "intro": [
+    "Water got into the diesel. Lou says the generator can only give 7 kW until he swaps the filter tomorrow.",
+    "Seven. And two people need power tonight that you can't both give it to."
+  ],
+  "capacity_kw": 7.0,
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "pumps tonight",
+      "body": [
+        "I have to flush the water mains tonight or we get a boil-water order for the whole town.",
+        "That means scada-water has to stay up all night. I know what I'm asking.",
+        "- Lou"
+      ]
+    },
+    {
+      "from": "Dr. Sethi",
+      "subject": "the fridge",
+      "body": [
+        "The medicine fridge is holding 40 vials of insulin and the last of the vaccines.",
+        "If med-fridge loses power tonight, I lose most of it. Please.",
+        "- Amir"
+      ]
+    },
+    {
+      "from": "Tess",
+      "subject": "sorry",
+      "body": [
+        "i ran the numbers three times. you can't keep both. i'm sorry.",
+        "reply water   or   reply clinic",
+        "- t"
+      ]
+    }
+  ],
+  "decision": {
+    "prompt": "Only one of them gets power tonight: Lou's water mains or Dr. Sethi's medicine fridge.",
+    "options": {
+      "water": {
+        "label": "keep scada-water running; the fridge goes dark",
+        "text": [
+          "You stop med-fridge and lock it for the night.",
+          "Lou, quietly: \"Thank you. I'll tell Amir myself.\"",
+          "Dr. Sethi doesn't answer the radio."
+        ],
+        "set_services": {
+          "med-fridge": "stopped",
+          "scada-water": "running"
+        },
+        "blockers": {
+          "med-fridge": "locked"
+        },
+        "trust": {
+          "lou": 2,
+          "sethi": -2
+        },
+        "flags": [
+          "chose_water"
+        ],
+        "note": "Day 15: chose the water mains over the medicine fridge."
+      },
+      "clinic": {
+        "label": "keep med-fridge running; the water goes",
+        "text": [
+          "You stop scada-water and lock it for the night.",
+          "Dr. Sethi: \"Thank you. I won't forget it.\"",
+          "Lou: \"...Okay. I'll start knocking on doors about boiling water.\""
+        ],
+        "set_services": {
+          "scada-water": "stopped",
+          "med-fridge": "running"
+        },
+        "blockers": {
+          "scada-water": "locked"
+        },
+        "trust": {
+          "sethi": 2,
+          "lou": -2
+        },
+        "flags": [
+          "chose_clinic"
+        ],
+        "note": "Day 15: chose the medicine fridge over the water mains."
+      }
+    }
+  },
+  "incident": {
+    "title": "Decide who gets power tonight, then fit everything under 7 kW",
+    "check": {
+      "type": "decided"
+    },
+    "solved": [
+      "It's done. Now get the rest of the load under 7 kW."
+    ]
+  },
+  "hints": [
+    "Read your mail. Lou and Dr. Sethi both need power tonight, and the generator can only give 7 kW.",
+    "Decide with reply water or reply clinic. Then check 'power' and stop whatever else you have to.",
+    "reply water (or reply clinic), then systemctl stop food-ledger and anything else until power shows under 7 kW."
+  ]
+}

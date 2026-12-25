@@ -1,0 +1,77 @@
+{
+  "title": "Uplink",
+  "intro": [
+    "Tomorrow is day 30. If you're going to reconnect the town to the regional grid, the uplink has to be ready.",
+    "It hasn't run since November 20th. Its config is gone."
+  ],
+  "add_services": {
+    "uplink": {
+      "kw": 1.0,
+      "state": "failed",
+      "pid": 611,
+      "owner": "{{vendor}}",
+      "desc": "Regional grid uplink"
+    }
+  },
+  "blockers": {
+    "uplink": {
+      "type": "file_exists",
+      "path": "/etc/uplink/uplink.conf"
+    }
+  },
+  "files": {
+    "/etc/uplink/README": [
+      "Regional grid uplink. Config: /etc/uplink/uplink.conf",
+      "Backups: /var/backups/uplink/"
+    ],
+    "/var/backups/uplink/uplink.conf.bak": [
+      "# {{vendor}} regional uplink",
+      "peer = region-east.{{vendor_slug}}.grid",
+      "link = eth1",
+      "mode = tie-line",
+      "failsafe = {{entity}}"
+    ]
+  },
+  "journal": {
+    "uplink": [
+      "Nov 20 {{blackout_time}}:01 vault uplink: config /etc/uplink/uplink.conf removed by {{binary}} --halt-upstream",
+      "{{date}} 08:00:00 vault uplink: cannot start: /etc/uplink/uplink.conf not found (see /var/backups/uplink)"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Mayor Pruitt",
+      "subject": "tomorrow",
+      "body": [
+        "Whatever you decide tomorrow, I want it to be a real choice. Get the uplink ready.",
+        "- Dana"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Restore the uplink's config and start the uplink",
+    "check": {
+      "type": "service_running",
+      "service": "uplink"
+    },
+    "reward": {
+      "trust": {
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "The uplink comes up and starts listening. Somewhere east of here, the regional grid is waiting.",
+      "Tomorrow you decide whether to answer it."
+    ],
+    "failed": {
+      "text": [
+        "The uplink still isn't running. Reconnecting tomorrow won't be possible unless you fix it first."
+      ]
+    }
+  },
+  "hints": [
+    "The uplink won't start without its config. Its log says where a backup is.",
+    "journalctl -u uplink, then copy the backup from /var/backups/uplink into /etc/uplink/uplink.conf.",
+    "cp /var/backups/uplink/uplink.conf.bak /etc/uplink/uplink.conf, then systemctl start uplink"
+  ]
+}

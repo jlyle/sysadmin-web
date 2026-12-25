@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sysadmin at the End of the World</title>
+<meta name="description" content="Keep a dying town online, one terminal command at a time. A story game you play by typing Linux commands.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-green">
+
+<section id="title" aria-label="Title screen">
+  <pre id="logo" aria-label="SYSADMIN"></pre>
+  <p class="subtitle">at the End of the World</p>
+  <p id="save-info" class="dim"></p>
+
+  <div id="panel-main" class="panel">
+    <button data-go="continue" data-key="c" hidden><u>C</u>ontinue</button>
+    <button data-go="new" data-key="n"><u>N</u>ew Story</button>
+    <button data-go="replay" data-key="r"><u>R</u>eplay a Story #</button>
+    <button data-go="settings" data-key="s"><u>S</u>ettings</button>
+    <button data-go="keys" data-key="k"><u>K</u>eys &amp; Commands</button>
+  </div>
+
+  <div id="panel-confirm" class="panel" hidden>
+    <p>Start a new story? Your saved game will be replaced.</p>
+    <div class="row">
+      <button data-go="new-yes" data-key="y"><u>Y</u>es, new story</button>
+      <button data-go="back" data-key="b"><u>B</u>ack</button>
+    </div>
+  </div>
+
+  <form id="panel-replay" class="panel" hidden>
+    <label for="seed">Story number</label>
+    <input id="seed" type="number" min="0" max="99999" inputmode="numeric" placeholder="e.g. 48217">
+    <p class="dim">The same number always tells the same story. Your saved game will be replaced.</p>
+    <div class="row">
+      <button type="submit">Start</button>
+      <button type="button" data-go="back">Back</button>
+    </div>
+  </form>
+
+  <div id="panel-settings" class="panel" hidden>
+    <p class="heading">SETTINGS</p>
+    <p>Theme</p>
+    <div class="row" data-setting="theme">
+      <button data-value="green">Green</button>
+      <button data-value="amber">Amber</button>
+      <button data-value="plain">Plain</button>
+    </div>
+    <p>Text</p>
+    <div class="row" data-setting="text">
+      <button data-value="typewriter">Typewriter</button>
+      <button data-value="instant">Instant</button>
+    </div>
+    <button data-go="back" data-key="b"><u>B</u>ack</button>
+  </div>
+
+  <div id="panel-keys" class="panel" hidden>
+    <p class="heading">KEYS</p>
+    <table id="keys-table"></table>
+    <p class="heading">IN THE GAME</p>
+    <table id="quick-table"></table>
+    <button data-go="back" data-key="b"><u>B</u>ack</button>
+  </div>
+
+  <p id="status" class="dim" role="status">Starting up…</p>
+  <p class="foot dim">Your game saves in this browser. <span id="version"></span></p>
+</section>
+
+<main id="term" hidden aria-label="Game terminal">
+  <div id="out" aria-live="polite"></div>
+  <div id="line">
+    <span id="prompt"></span><input id="cmd" type="text" autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" aria-label="Command">
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.5/full/pyodide.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

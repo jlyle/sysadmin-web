@@ -1,0 +1,80 @@
+{
+  "title": "Disk Pressure",
+  "intro": [
+    "Morning. The coffee maker is on the clinic's circuit, so no coffee.",
+    "Dr. Sethi has been calling since 6 a.m."
+  ],
+  "set_services": {
+    "clinic-records": "failed"
+  },
+  "blockers": {
+    "clinic-records": "/var/lib/clinic/logs/debug.log"
+  },
+  "files": {
+    "/var/lib/clinic/logs/debug.log": [
+      "DEBUG 05:16:02 heartbeat ok",
+      "DEBUG 05:16:02 heartbeat ok",
+      "DEBUG 05:16:03 heartbeat ok",
+      "... (4,812,330 more lines like this)"
+    ],
+    "/var/lib/clinic/logs/app.log": [
+      "INFO records service started",
+      "ERROR write failed: No space left on device"
+    ],
+    "/var/lib/clinic/db/patients.db": "@@BINARY@@"
+  },
+  "journal": {
+    "clinic-records": [
+      "{{date}} 05:58:12 vault clinic-records: ERROR write failed: No space left on device",
+      "{{date}} 05:58:12 vault clinic-records: refusing to start with a full disk (/var/lib/clinic)",
+      "{{date}} 05:58:12 vault systemd: clinic-records.service: Failed with result 'exit-code'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Dr. Sethi",
+      "subject": "RECORDS DOWN",
+      "body": [
+        "The records system won't save anything. It just says the disk is full.",
+        "I have eleven patients and a paper notebook. Please fix it.",
+        "- Amir"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Get clinic-records running again",
+    "check": {
+      "type": "service_running",
+      "service": "clinic-records"
+    },
+    "reward": {
+      "trust": {
+        "sethi": 1
+      }
+    },
+    "solved": [
+      "Dr. Sethi: \"It's saving! Whatever you did, thank you.\"",
+      "Somebody left debug logging on. That someone may have been you, three years ago."
+    ],
+    "failed": {
+      "text": [
+        "Dr. Sethi charted on paper all night."
+      ],
+      "trust": {
+        "sethi": -1
+      }
+    }
+  },
+  "clues": [
+    {
+      "match": "No space left on device",
+      "flag": "saw_disk_full",
+      "note": "clinic-records: disk full. 'df' shows which disk, 'ls -l' shows the big file."
+    }
+  ],
+  "hints": [
+    "The records service says its disk is full. Find which disk, then what's filling it.",
+    "df shows full disks. ls -l /var/lib/clinic/logs shows the file sizes.",
+    "rm /var/lib/clinic/logs/debug.log, then systemctl start clinic-records"
+  ]
+}

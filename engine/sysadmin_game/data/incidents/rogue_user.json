@@ -1,0 +1,60 @@
+{
+  "title": "Second Root",
+  "intro": [
+    "A note was slid under the vault door overnight. Typed, unsigned.",
+    "It says one thing: \"There are two roots on your server.\""
+  ],
+  "files": {
+    "/etc/passwd": [
+      "root:x:0:0:root:/root:/bin/bash",
+      "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin",
+      "sshd:x:110:65534::/run/sshd:/usr/sbin/nologin",
+      "{{culprit_user}}:x:1001:1001:{{culprit_name}} (DISABLED):/home/{{culprit_user}}:/usr/sbin/nologin",
+      "vendor:x:1002:1002:{{vendor}} maintenance:/opt/vendor:/bin/sh",
+      "{{entity}}:x:1337:1337::/nonexistent:/usr/sbin/nologin",
+      "{{rogue_user}}:x:0:0::/root:/bin/bash"
+    ]
+  },
+  "mail": [
+    {
+      "from": "(no sender)",
+      "subject": "uid 0",
+      "body": [
+        "root is not the only account with uid 0 on your box.",
+        "The third field in /etc/passwd is the user id. Look for another 0.",
+        "- a friend"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find the second root account",
+    "check": {
+      "type": "flag",
+      "flag": "found_rogue"
+    },
+    "reward": {
+      "note": "Backdoor account '{{rogue_user}}' has uid 0. Someone planted it."
+    },
+    "solved": [
+      "'{{rogue_user}}' has uid 0, which makes it root in everything but name.",
+      "Someone gave themselves a key to your server. You disable the login and change every password you can think of."
+    ],
+    "failed": {
+      "text": [
+        "Somebody logged in as {{rogue_user}} overnight and read your mail."
+      ]
+    }
+  },
+  "clues": [
+    {
+      "match": "{{rogue_user}}:x:0:0",
+      "flag": "found_rogue",
+      "note": "/etc/passwd: '{{rogue_user}}' has uid 0, a hidden second root."
+    }
+  ],
+  "hints": [
+    "Every account lives in /etc/passwd. The third field is the user id, and root's is 0.",
+    "Look for any other account whose user id is 0. grep can find ':0:' in /etc/passwd.",
+    "grep :0:0 /etc/passwd"
+  ]
+}

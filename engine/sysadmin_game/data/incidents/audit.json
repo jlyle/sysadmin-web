@@ -1,0 +1,106 @@
+{
+  "title": "Audit",
+  "intro": [
+    "Day thirty-one. For the first time in a month, the vault runs on grid power. The generator is silent.",
+    "The regional operator wants to make sure this never happens again. Their auditor, Margaret Okafor, sends a checklist.",
+    "With 40 kW of grid power there's room for everything again: systemctl start whatever you've been cutting."
+  ],
+  "files": {
+    "/etc/passwd": [
+      "root:x:0:0:root:/root:/bin/bash",
+      "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin",
+      "sshd:x:110:65534::/run/sshd:/usr/sbin/nologin",
+      "{{culprit_user}}:x:1001:1001:{{culprit_name}}:/home/{{culprit_user}}:/bin/bash",
+      "vendor:x:1002:1002:{{vendor}} maintenance:/opt/vendor:/bin/sh",
+      "{{entity}}:x:1337:1337::/var/lib/{{entity}}:/bin/sh",
+      "tess:x:1003:1003:Tess:/home/tess:/bin/bash"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Margaret Okafor",
+      "subject": "audit, item 1 of 4",
+      "body": [
+        "I'm the regional operator's security auditor. Four items this week, one a day.",
+        "Item 1: every account that touched the November 20th incident must be locked:",
+        "  vendor, {{entity}}, and {{culprit_user}}.",
+        "passwd -l <user> locks an account; passwd -S <user> shows its status. Don't lock root.",
+        "- M. Okafor"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Lock the vendor, {{entity}} and {{culprit_user}} accounts",
+    "check": {
+      "type": "users_locked",
+      "users": [
+        "vendor",
+        "{{entity}}",
+        "{{culprit_user}}"
+      ]
+    },
+    "reward": {
+      "trust": {
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "Three accounts locked. Okafor: \"Item 1, done. Thank you.\""
+    ],
+    "failed": {
+      "text": [
+        "The accounts are still open. Okafor adds a red line to her report."
+      ]
+    }
+  },
+  "hints": [
+    "The auditor's mail lists three accounts. They need locking, not deleting.",
+    "passwd -l <user> locks an account. Do it for each one, then check with passwd -S.",
+    "passwd -l vendor, then passwd -l {{entity}}, then passwd -l {{culprit_user}}"
+  ],
+  "variants": [
+    {
+      "flag": "final_airgap",
+      "merge": {
+        "intro": [
+          "Day thirty-one. {{town}} is on its own now, by your choice.",
+          "The council wants the vault sealed so no one outside can ever reach it again. Lou found an old audit checklist."
+        ],
+        "fuel_delivery": 500,
+        "mail": [
+          {
+            "from": "Mayor Pruitt",
+            "subject": "sealing the vault",
+            "body": [
+              "The council wants four things done this week, one a day. Lou dug up an old audit checklist.",
+              "First: lock every account that touched the November 20th incident: vendor, {{entity}}, {{culprit_user}}.",
+              "passwd -l <user> locks one. Don't lock root, apparently that's bad.",
+              "- Dana"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "flag": "final_shutdown",
+      "merge": {
+        "intro": [
+          "Two weeks after you walked out of the vault, Tess calls.",
+          "\"We brought it back up without you. It's... not great. One more week? Please?\" You go back down the stairs."
+        ],
+        "fuel_delivery": 500,
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "one more week",
+            "body": [
+              "ok so we turned everything back on and i made a list of what scares me. four things.",
+              "first: those accounts are still open. vendor, {{entity}}, {{culprit_user}}. passwd -l locks them.",
+              "- t"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

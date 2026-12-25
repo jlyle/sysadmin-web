@@ -1,0 +1,75 @@
+{
+  "title": "Inventory",
+  "intro": [
+    "Quiet morning. The radio hisses.",
+    "Dr. Sethi needs a number, and the number is somewhere in the ledger."
+  ],
+  "files": {
+    "/srv/ledger/inventory.csv": [
+      "item,location,qty,unit",
+      "bottled_water,school_gym,1180,bottles",
+      "rice,church_pantry,96,kg",
+      "canned_beans,church_pantry,410,cans",
+      "baby_formula,pharmacy,22,cans",
+      "ibuprofen,pharmacy,140,bottles",
+      "syringes,pharmacy,900,each",
+      "{{med_item}},pharmacy,{{med_qty}},{{med_unit}}",
+      "diesel,marina,0,liters",
+      "propane,hardware_store,18,tanks",
+      "batteries_aa,hardware_store,300,each",
+      "blankets,school_gym,240,each",
+      "flour,church_pantry,55,kg",
+      "dog_food,feed_store,30,bags"
+    ],
+    "/srv/ledger/README": [
+      "Town supply ledger. One line per item.",
+      "Search it, don't scroll it. (grep)"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Dr. Sethi",
+      "subject": "{{med_label}} count?",
+      "body": [
+        "I have {{med_need}}. I need to know how much {{med_label}} the pharmacy has.",
+        "The mayor says it's all in the supply ledger on your server. /srv/ledger somewhere.",
+        "- Amir"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find the pharmacy's {{med_label}} count for Dr. Sethi",
+    "check": {
+      "type": "flag",
+      "flag": "found_med"
+    },
+    "reward": {
+      "trust": {
+        "sethi": 1
+      }
+    },
+    "solved": [
+      "You radio it in. Dr. Sethi: \"{{med_qty}}. Okay. That's a plan.\""
+    ],
+    "failed": {
+      "text": [
+        "Dr. Sethi rationed {{med_label}} blind overnight."
+      ],
+      "trust": {
+        "sethi": -1
+      }
+    }
+  },
+  "clues": [
+    {
+      "match": "{{med_item}},pharmacy",
+      "flag": "found_med",
+      "note": "Pharmacy has {{med_qty}} {{med_unit}} of {{med_label}}."
+    }
+  ],
+  "hints": [
+    "The ledger is a big CSV file. Don't scroll it, search it.",
+    "grep searches a file: grep <word> /srv/ledger/inventory.csv",
+    "grep {{med_item}} /srv/ledger/inventory.csv"
+  ]
+}

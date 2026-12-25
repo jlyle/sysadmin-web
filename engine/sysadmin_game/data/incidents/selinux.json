@@ -1,0 +1,101 @@
+{
+  "title": "Enforcing",
+  "intro": [
+    "Item 4. The failsafe did one more quiet thing before it died: it turned SELinux off. Sort of."
+  ],
+  "selinux": "Permissive",
+  "files": {
+    "/etc/selinux/config": [
+      "# This file controls the state of SELinux on the system.",
+      "SELINUX=permissive",
+      "SELINUXTYPE=targeted"
+    ]
+  },
+  "journal": {
+    "sshd": [
+      "{{date}} 02:14:51 vault audit: AVC avc: denied { read } for comm=\"{{binary}}\" path=\"/etc/shadow\" (permissive=1)"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Margaret Okafor",
+      "subject": "audit, item 4 of 4",
+      "body": [
+        "Last one. SELinux is in permissive mode: it logs violations but doesn't stop them.",
+        "Put it back in enforcing now (setenforce 1), AND make it stay that way after a reboot:",
+        "/etc/selinux/config must say SELINUX=enforcing. sed -i can change one line in place.",
+        "- M. Okafor"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Put SELinux back in enforcing mode, now and after a reboot",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "selinux",
+          "mode": "Enforcing"
+        },
+        {
+          "type": "file_contains",
+          "path": "/etc/selinux/config",
+          "text": "SELINUX=enforcing"
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "tess": 1,
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "getenforce says Enforcing, and the config agrees.",
+      "Okafor: \"All four items done. In twenty years of audits, that's a first. Thank you.\""
+    ],
+    "failed": {
+      "text": [
+        "SELinux is still permissive. If the server reboots, it stays wide open."
+      ]
+    }
+  },
+  "hints": [
+    "There are two parts: the mode right now, and the mode after a reboot.",
+    "setenforce 1 fixes it now. sed -i 's/permissive/enforcing/' /etc/selinux/config fixes it for good. Check with sestatus.",
+    "setenforce 1, then sed -i 's/SELINUX=permissive/SELINUX=enforcing/' /etc/selinux/config"
+  ],
+  "variants": [
+    {
+      "flag": "final_airgap",
+      "merge": {
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "selinux",
+            "body": [
+              "last item on lou's list: SELinux is permissive. setenforce 1 for now, and sed -i on /etc/selinux/config",
+              "so it says SELINUX=enforcing after a reboot.",
+              "- t"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "flag": "final_shutdown",
+      "merge": {
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "selinux",
+            "body": [
+              "last scary thing: SELinux is permissive. setenforce 1, then fix /etc/selinux/config with sed -i so it sticks.",
+              "- t"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "title": "Knock Knock",
+  "intro": [
+    "The sshd log is longer than it should be.",
+    "Somebody in town has been trying the door all night."
+  ],
+  "journal": {
+    "sshd": [
+      "{{date}} 01:12:40 vault sshd[7781]: Failed password for root from {{attack_ip}} port 50122 ssh2",
+      "{{date}} 01:12:44 vault sshd[7781]: Failed password for root from {{attack_ip}} port 50126 ssh2",
+      "{{date}} 01:13:02 vault sshd[7790]: Failed password for {{culprit_user}} from {{attack_ip}} port 50140 ssh2",
+      "{{date}} 01:13:09 vault sshd[7790]: Invalid user {{entity}} from {{attack_ip}} port 50151",
+      "{{date}} 02:40:31 vault sshd[7811]: Failed password for root from {{attack_ip}} port 50873 ssh2",
+      "{{date}} 02:40:35 vault sshd[7811]: Disconnected from authenticating user root {{attack_ip}} port 50873"
+    ]
+  },
+  "files": {
+    "/var/log/auth.log": [
+      "{{date}} 01:12:40 vault sshd[7781]: Failed password for root from {{attack_ip}} port 50122 ssh2",
+      "{{date}} 01:13:02 vault sshd[7790]: Failed password for {{culprit_user}} from {{attack_ip}} port 50140 ssh2",
+      "{{date}} 02:40:31 vault sshd[7811]: Failed password for root from {{attack_ip}} port 50873 ssh2"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "someone is knocking",
+      "body": [
+        "ok so i can see your box from the town wifi mesh (still up on batteries lol)",
+        "someone has been hammering your ssh all night. check the sshd logs.",
+        "fyi {{attack_subnet}}.x is the {{attack_place}}. it was NOT me.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find out where the SSH attack is coming from",
+    "check": {
+      "type": "flag",
+      "flag": "ssh_attacker"
+    },
+    "reward": {
+      "trust": {
+        "tess": 1
+      }
+    },
+    "solved": [
+      "{{attack_ip}} is a terminal at the {{attack_place}}.",
+      "Someone in town is trying to log in as root, as {{culprit_user}}, and as {{entity}}."
+    ],
+    "failed": {
+      "text": [
+        "The login attempts continued all night. None got in. This time."
+      ]
+    }
+  },
+  "clues": [
+    {
+      "match": "from {{attack_ip}}",
+      "flag": "ssh_attacker",
+      "note": "SSH brute force from {{attack_ip}} ({{attack_place}}). Tried root, {{culprit_user}}, {{entity}}."
+    }
+  ],
+  "hints": [
+    "Somebody is knocking on the SSH door. sshd keeps a log of every attempt.",
+    "journalctl -u sshd shows the login attempts. The address after 'from' is who's knocking.",
+    "journalctl -u sshd | grep Failed"
+  ]
+}

@@ -1,0 +1,95 @@
+{
+  "title": "Open Doors",
+  "intro": [
+    "Item 3. The vendor left more than accounts and keys behind. Some of its ports are still open."
+  ],
+  "firewall": {
+    "services": [
+      "ssh",
+      "cockpit"
+    ],
+    "ports": [
+      "2222/tcp",
+      "8443/tcp"
+    ]
+  },
+  "journal": {
+    "sshd": [
+      "{{date}} 03:12:09 vault sshd[1022]: Connection from {{attack_ip}} port 41022 on 0.0.0.0 port 2222 rejected (account locked)"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Margaret Okafor",
+      "subject": "audit, item 3 of 4",
+      "body": [
+        "Item 3: the firewall. Only ssh and cockpit should be open.",
+        "The vendor opened 2222/tcp (a backdoor sshd) and 8443/tcp (its agent). Close both, permanently.",
+        "firewall-cmd --list-all shows what's open. --remove-port=PORT/tcp --permanent closes one.",
+        "- M. Okafor"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Close the vendor's ports, 2222/tcp and 8443/tcp",
+    "check": {
+      "type": "ports_closed",
+      "ports": [
+        "2222/tcp",
+        "8443/tcp"
+      ]
+    },
+    "reward": {
+      "trust": {
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "Only ssh and cockpit are left open. Okafor: \"Item 3, done. One to go.\""
+    ],
+    "failed": {
+      "text": [
+        "The vendor's ports stayed open overnight. Someone knocked on 2222 again."
+      ]
+    }
+  },
+  "hints": [
+    "The firewall has two ports open that shouldn't be.",
+    "firewall-cmd --list-all shows them. firewall-cmd --remove-port=PORT/tcp --permanent closes one.",
+    "firewall-cmd --remove-port=2222/tcp --permanent, then firewall-cmd --remove-port=8443/tcp --permanent"
+  ],
+  "variants": [
+    {
+      "flag": "final_airgap",
+      "merge": {
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "ports",
+            "body": [
+              "even with no uplink, the town mesh can reach your box. the vendor opened 2222/tcp and 8443/tcp.",
+              "firewall-cmd --list-all to see, --remove-port=2222/tcp --permanent to close. only ssh and cockpit should stay.",
+              "- t"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "flag": "final_shutdown",
+      "merge": {
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "ports",
+            "body": [
+              "scary thing #3: open ports. 2222/tcp and 8443/tcp are the vendor's. close them for good:",
+              "firewall-cmd --remove-port=2222/tcp --permanent (and the other one).",
+              "- t"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "title": "Groundhog Job",
+  "intro": [
+    "The food ledger stopped saving overnight. The mayor wants to know why the shelter counts are wrong."
+  ],
+  "set_services": {
+    "food-ledger": "failed"
+  },
+  "blockers": {
+    "food-ledger": "/srv/exports/ledger.csv"
+  },
+  "files": {
+    "/etc/cron.d/ledger-export": [
+      "# export ledger for the shelters",
+      "# DEBUG: every minute. set back to nightly before go-live!",
+      "* * * * * root /usr/local/bin/ledger-export >> /srv/exports/ledger.csv"
+    ],
+    "/srv/exports/ledger.csv": [
+      "item,location,qty,unit",
+      "bottled_water,school_gym,1180,bottles",
+      "bottled_water,school_gym,1180,bottles",
+      "... (2,104,880 more copies of the same rows)"
+    ]
+  },
+  "journal": {
+    "food-ledger": [
+      "{{date}} 03:12:00 vault food-ledger: write failed: No space left on device (/srv)",
+      "{{date}} 03:12:00 vault systemd: food-ledger.service: Failed with result 'exit-code'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Mayor Pruitt",
+      "subject": "ledger",
+      "body": [
+        "The supply ledger is down and the shelters can't check stock. Fix it before lunch, please.",
+        "- Dana"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Stop the runaway export job and get food-ledger running",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "file_removed",
+          "path": "/etc/cron.d/ledger-export"
+        },
+        {
+          "type": "service_running",
+          "service": "food-ledger"
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "/srv has room again and the export job is gone for good. The ledger is back.",
+      "Mayor Pruitt: \"The shelters have their numbers. Thank you.\""
+    ],
+    "failed": {
+      "text": [
+        "The shelters handed out food blind all night."
+      ],
+      "trust": {
+        "mayor": -1
+      }
+    }
+  },
+  "hints": [
+    "The ledger's disk is full. Something keeps filling it, every minute.",
+    "df shows which disk is full. /etc/cron.d holds a job that writes to it every minute. Remove the job, then the file it filled.",
+    "rm /etc/cron.d/ledger-export, then rm /srv/exports/ledger.csv, then systemctl start food-ledger"
+  ]
+}

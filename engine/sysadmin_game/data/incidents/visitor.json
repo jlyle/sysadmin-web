@@ -1,0 +1,80 @@
+{
+  "title": "Visitor",
+  "intro": [
+    "Someone is knocking on the vault door. Three short, three long, three short.",
+    "When you open it, there's nobody there. Just a USB stick on the floor.",
+    "You plug it in. It's been copied to /home/tess."
+  ],
+  "fuel_delivery": "{{fuel_amount}}",
+  "files": {
+    "/home/tess/hello.txt": [
+      "hi.",
+      "my name is tess. i was hiding out in the {{tess_place}} when everything went dark.",
+      "i know linux. like actually know it. i run arch btw",
+      "i saw the light under the county building door and figured someone was keeping stuff alive.",
+      "i can help. i won't touch anything without asking.",
+      "if you want help, i'll be on the radio. channel 4.",
+      "- t"
+    ],
+    "/home/tess/.bash_history": [
+      "ls",
+      "whoami",
+      "cat /etc/passwd",
+      "echo who is {{entity}}"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "diesel!",
+      "body": [
+        "Found {{fuel_amount}} liters. Siphoned it from {{fuel_source}}.",
+        "Already in your tank. Don't ask questions.",
+        "- Lou"
+      ]
+    },
+    {
+      "from": "Mayor Pruitt",
+      "subject": "the kid",
+      "body": [
+        "A teenager named Tess has been hanging around the county building.",
+        "Says she knows computers. Your call. Don't give her the keys to anything.",
+        "- Dana"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Read what was left on the USB stick",
+    "check": {
+      "type": "flag",
+      "flag": "met_tess"
+    },
+    "reward": {
+      "trust": {
+        "tess": 1
+      }
+    },
+    "solved": [
+      "You key the radio to channel 4. \"Tess? It's the vault.\"",
+      "\"OH. Hi. Okay. Hi. I can help, I promise.\" Tess is now in your 'who' list.",
+      "From now on, type 'hint' and Tess will run her scripts for you. Don't lean on her too hard."
+    ],
+    "failed": {
+      "text": [
+        "Nobody answered on channel 4 tonight."
+      ]
+    }
+  },
+  "clues": [
+    {
+      "match": "my name is tess",
+      "flag": "met_tess",
+      "note": "Tess, a kid from the {{tess_place}}, wants to help. Radio channel 4."
+    }
+  ],
+  "hints": [
+    "Someone left files on the server. Check the home directories.",
+    "ls /home shows a folder that wasn't there yesterday.",
+    "cat /home/tess/hello.txt"
+  ]
+}

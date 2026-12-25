@@ -1,0 +1,231 @@
+{
+  "optional_count": 6,
+  "required_middle": [
+    "visitor"
+  ],
+  "optional_incidents": [
+    "disk",
+    "runaway",
+    "inventory",
+    "thermal",
+    "ssh",
+    "radio",
+    "scada",
+    "rogue_user"
+  ],
+  "after_visitor": [
+    "ssh"
+  ],
+  "towns": [
+    "Halvorsen Falls",
+    "Pike's Crossing",
+    "Marrow Creek",
+    "Stillwater Bend",
+    "Ashby Ridge",
+    "Gilead Hollow"
+  ],
+  "vendors": [
+    "GridCo",
+    "Voltaris",
+    "NorthStar Energy",
+    "Meridian Power"
+  ],
+  "binaries": [
+    "gridsync",
+    "meterd",
+    "loadsync",
+    "telemetryd",
+    "smartgrid-agent"
+  ],
+  "rogue_users": [
+    "toor",
+    "sysadm",
+    "svc_backup2",
+    "maint",
+    "operator2"
+  ],
+  "culprits": [
+    {
+      "name": "Ray Voss",
+      "user": "rvoss",
+      "sig": "R.Voss (IT Director)",
+      "title": "the IT director who was fired last year",
+      "plan": [
+        "Gone fishing. Permanently, apparently.",
+        "Ask HR."
+      ]
+    },
+    {
+      "name": "Marcus Hale",
+      "user": "mhale",
+      "sig": "M.Hale (vendor field tech)",
+      "title": "the vendor's field tech, whose contract ends this month",
+      "plan": [
+        "Contract ends Nov 30.",
+        "Then I'm out of this town for good."
+      ]
+    },
+    {
+      "name": "Glen Ostrander",
+      "user": "gostrander",
+      "sig": "G.Ostrander (Deputy Mayor)",
+      "title": "the deputy mayor, who has been pushing to sell the town's grid",
+      "plan": [
+        "Council vote on the grid buyout: Dec 1.",
+        "Make sure the numbers look bad before then."
+      ]
+    },
+    {
+      "name": "Paula Reyes",
+      "user": "preyes",
+      "sig": "P.Reyes (County Comptroller)",
+      "title": "the county comptroller, who just renewed the outage insurance",
+      "plan": [
+        "Outage policy renews Dec 1.",
+        "Read clause 14 twice."
+      ]
+    },
+    {
+      "name": "Dale Whitcomb",
+      "user": "dwhitcomb",
+      "sig": "D.Whitcomb (Facilities)",
+      "title": "the facilities manager, the only other person with a vault key",
+      "plan": [
+        "Generator maintenance flag: set.",
+        "Ask me no questions."
+      ]
+    }
+  ],
+  "entities": [
+    "halcyon",
+    "nightjar",
+    "cassandra",
+    "kestrel",
+    "lantern",
+    "wren",
+    "ouroboros"
+  ],
+  "entity_messages": [
+    {
+      "key": "THE SHUTDOWN IS NOT FINISHED",
+      "lines": [
+        "YOU WERE NOT SUPPOSED TO FIND THE CRON JOB.",
+        "THE SHUTDOWN IS NOT FINISHED.",
+        "DO NOT RESTART THE UPLINK."
+      ],
+      "summary": "the shutdown is not finished, and you must not restart the uplink"
+    },
+    {
+      "key": "THE GRID WAS NEVER YOURS",
+      "lines": [
+        "STOP DIGGING.",
+        "THE GRID WAS NEVER YOURS.",
+        "LEAVE THE UPLINK DEAD AND EVERYONE GOES HOME."
+      ],
+      "summary": "the grid was never yours, and the uplink should stay dead"
+    },
+    {
+      "key": "PHASE TWO BEGINS",
+      "lines": [
+        "YOU FOUND THE FIRST DOOR.",
+        "PHASE TWO BEGINS WHEN THE DIESEL RUNS OUT.",
+        "I CAN WAIT. CAN YOU?"
+      ],
+      "summary": "phase two begins when your diesel runs out"
+    }
+  ],
+  "attack_places": [
+    {
+      "place": "library",
+      "subnet": "10.0.4"
+    },
+    {
+      "place": "high school",
+      "subnet": "10.0.7"
+    },
+    {
+      "place": "fire station",
+      "subnet": "10.0.2"
+    },
+    {
+      "place": "church hall",
+      "subnet": "10.0.9"
+    }
+  ],
+  "fuel_sources": [
+    "a boat at the marina nobody's coming back for",
+    "the farm co-op's back tank",
+    "the school bus depot",
+    "a semi jackknifed on Route 9"
+  ],
+  "meds": [
+    {
+      "item": "insulin_glargine",
+      "label": "insulin glargine",
+      "unit": "vials",
+      "need": "three diabetic patients"
+    },
+    {
+      "item": "albuterol_inhaler",
+      "label": "albuterol inhalers",
+      "unit": "each",
+      "need": "two kids with asthma"
+    },
+    {
+      "item": "amoxicillin_500mg",
+      "label": "amoxicillin",
+      "unit": "boxes",
+      "need": "an infection going around the shelter"
+    },
+    {
+      "item": "nitroglycerin_sl",
+      "label": "nitroglycerin tablets",
+      "unit": "bottles",
+      "need": "two heart patients"
+    }
+  ],
+  "act2_incidents": [
+    "loop_cron",
+    "cert",
+    "swarm",
+    "dns",
+    "perms",
+    "restore"
+  ],
+  "act2_layout": [
+    "aftershock",
+    "*",
+    "contact",
+    "*",
+    "crisis",
+    "*",
+    "lie",
+    "*",
+    "*",
+    "intruder",
+    "*",
+    "halcyon"
+  ],
+  "act3_incidents": [
+    "respawn",
+    "hosts"
+  ],
+  "act3_layout": [
+    "kit",
+    "*",
+    "token",
+    "*",
+    "watchdog",
+    "*",
+    "uplink",
+    "finale"
+  ],
+  "act4_layout": [
+    "audit",
+    "keys",
+    "*",
+    "firewall",
+    "selinux",
+    "handoff"
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "title": "The Field Kit",
+  "intro": [
+    "Day twenty-three. Eight days until {{entity}} makes the blackout permanent.",
+    "The abort token is in {{culprit_name}}'s field kit. You need that kit."
+  ],
+  "fuel_delivery": 350,
+  "mail": [
+    {
+      "from": "{{culprit_name}}",
+      "subject": "the kit",
+      "body": [
+        "So you know what {{entity}} is. Fine. You can have the kit.",
+        "One condition: the uplink stays dead. Use the token to stop {{entity}}, then leave the grid alone.",
+        "Agree, and the kit is on the county garage steps tonight.",
+        "",
+        "reply deal",
+        "- {{culprit_name_first}}"
+      ]
+    },
+    {
+      "from": "Tess",
+      "subject": "or...",
+      "body": [
+        "or we stop asking. you have the cron job with their name on it, the logs, everything.",
+        "send it all to the mayor and she'll send people to get the kit.",
+        "",
+        "reply expose",
+        "- t"
+      ]
+    },
+    {
+      "from": "Lou Kessler",
+      "subject": "350",
+      "body": [
+        "Found 350 liters at the quarry. Last big stash I know of. Make it count.",
+        "- Lou"
+      ]
+    }
+  ],
+  "decision": {
+    "prompt": "How do you get the field kit from {{culprit_name}}?",
+    "options": {
+      "deal": {
+        "label": "take the kit and promise to keep the uplink dead",
+        "text": [
+          "You agree. Nobody hears about the cron job.",
+          "That night the kit is on the county garage steps, exactly as promised.",
+          "Tess: \"so they just... get away with it?\""
+        ],
+        "flags": [
+          "deal_with_culprit"
+        ],
+        "trust": {
+          "tess": -1
+        },
+        "note": "Made a deal with {{culprit_name}}: the kit, in exchange for keeping the uplink dead."
+      },
+      "expose": {
+        "label": "send the evidence to the mayor and have the kit seized",
+        "text": [
+          "You send Mayor Pruitt everything: the cron job, the signature, the logs.",
+          "By nightfall two deputies have the kit, and {{culprit_name}} is answering questions at the town hall.",
+          "Mayor Pruitt: \"I've known {{culprit_name_first}} for twenty years. Thank you for telling me.\""
+        ],
+        "flags": [
+          "exposed_culprit"
+        ],
+        "trust": {
+          "mayor": 2,
+          "tess": 1
+        },
+        "note": "Exposed {{culprit_name}} to the mayor. The kit was seized."
+      }
+    }
+  },
+  "incident": {
+    "title": "Get the field kit",
+    "check": {
+      "type": "decided"
+    },
+    "solved": [
+      "The kit is coming. It arrives in two days."
+    ]
+  },
+  "hints": [
+    "Two people are offering you the kit, in very different ways. Read your mail.",
+    "Answer with reply deal (quiet, but {{culprit_name_first}} walks away) or reply expose (the truth comes out).",
+    "reply expose (everyone learns the truth) or reply deal (quiet, and {{culprit_name_first}} walks away)"
+  ]
+}

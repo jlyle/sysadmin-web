@@ -1,0 +1,89 @@
+{
+  "title": "Countermeasures",
+  "intro": [
+    "{{entity_cap}} noticed the token. Overnight it installed itself as a service, with a watchdog to keep it alive.",
+    "Lou also found another 300 liters. Small mercies."
+  ],
+  "fuel_delivery": 300,
+  "add_services": {
+    "{{entity}}": {
+      "kw": 0.8,
+      "state": "running",
+      "pid": "{{entity_pid}}",
+      "owner": "{{vendor}}",
+      "desc": "{{vendor}} isolation failsafe",
+      "user": "{{entity}}"
+    }
+  },
+  "files": {
+    "/etc/cron.d/{{entity}}-watchdog": [
+      "# keep the failsafe alive",
+      "* * * * * {{entity}} systemctl start {{entity}}"
+    ]
+  },
+  "journal": {
+    "{{entity}}": [
+      "{{date}} 03:00:00 vault {{entity}}: abort token detected; entering protected mode",
+      "{{date}} 03:00:01 vault {{entity}}: watchdog installed (/etc/cron.d/{{entity}}-watchdog)",
+      "{{date}} 03:00:01 vault {{entity}}: isolation becomes permanent on day 30"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "it's a service now",
+      "body": [
+        "systemctl list. see it? it's running as a SERVICE now.",
+        "if you just stop it, the watchdog in cron starts it again a minute later. kill the watchdog FIRST.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Remove {{entity}}'s watchdog, then stop and disable {{entity}}",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "file_removed",
+          "path": "/etc/cron.d/{{entity}}-watchdog"
+        },
+        {
+          "type": "not",
+          "check": {
+            "type": "service_running",
+            "service": "{{entity}}"
+          }
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "tess": 1,
+        "lou": 1
+      }
+    },
+    "solved": [
+      "{{entity_cap}} is stopped, and nothing is left to start it again.",
+      "For the first time since November 20th, nothing on this server is working against you."
+    ],
+    "failed": {
+      "text": [
+        "{{entity_cap}} ran all night and dropped the maintenance flag again. Lou had to restart the generator by hand.",
+        "Restarting it cold burned 100 liters."
+      ],
+      "fuel": -100
+    }
+  },
+  "hints": [
+    "{{entity_cap}} is a service now, and something keeps it alive.",
+    "Look in /etc/cron.d for the watchdog. Remove it first, then stop the service.",
+    "rm /etc/cron.d/{{entity}}-watchdog, then systemctl disable {{entity}}"
+  ],
+  "watchdogs": [
+    {
+      "service": "{{entity}}",
+      "while_file": "/etc/cron.d/{{entity}}-watchdog"
+    }
+  ]
+}

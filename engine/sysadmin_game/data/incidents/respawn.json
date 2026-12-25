@@ -1,0 +1,68 @@
+{
+  "title": "Hydra",
+  "intro": [
+    "Something called 'beacon' is flooding the radio band with noise. Kill it, and it comes back."
+  ],
+  "processes": [
+    {
+      "pid": "{{respawn_parent}}",
+      "ppid": 1,
+      "user": "vendor",
+      "cmd": "/opt/vendor/supervisor --keep beacon",
+      "cpu": 0.5,
+      "kw": 0.1
+    },
+    {
+      "pid": "{{respawn_child}}",
+      "ppid": "{{respawn_parent}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/beacon --flood 155.205",
+      "cpu": 140.0,
+      "kw": 1.6,
+      "respawn": true
+    }
+  ],
+  "journal": {
+    "ems-radio": [
+      "{{date}} 06:12:40 vault ems-radio: heavy interference on 155.205 MHz (local source?)"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Mayor Pruitt",
+      "subject": "radio noise",
+      "body": [
+        "The fire crews can barely hear each other. Something on your end is jamming the channel?",
+        "- Dana"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Stop the beacon for good",
+    "check": {
+      "type": "processes_killed"
+    },
+    "reward": {
+      "trust": {
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "The supervisor is gone, and the beacon with it. The radio channel goes quiet and clear.",
+      "Tess: \"kill the parent, not the kid. that's the whole trick.\""
+    ],
+    "failed": {
+      "text": [
+        "The beacon jammed the fire crews' radio all night."
+      ],
+      "trust": {
+        "mayor": -1
+      }
+    }
+  },
+  "hints": [
+    "Killing the beacon doesn't stick. Something is restarting it.",
+    "ps shows each process's parent in the PPID column. Kill the parent that keeps restarting it.",
+    "kill {{respawn_parent}}"
+  ]
+}

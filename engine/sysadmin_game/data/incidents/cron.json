@@ -1,0 +1,61 @@
+{
+  "title": "{{blackout_time}}",
+  "intro": [
+    "Tess has been thinking about the timestamps.",
+    "So have you."
+  ],
+  "files": {
+    "/etc/cron.d/zz-maint": [
+      "# {{vendor}} maintenance window",
+      "# approved: {{culprit_sig}}  ticket CHG-0441",
+      "MAILTO=\"\"",
+      "{{cron_min}} {{cron_hour}} 20 11 * {{entity}} /opt/vendor/{{binary}} --halt-upstream"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "{{blackout_time}}",
+      "body": [
+        "the blackout started at exactly {{blackout_time}}:02 right?",
+        "power doesn't just fail at the top of a minute. something was SCHEDULED.",
+        "root's crontab is boring (crontab -l). system jobs live in /etc/cron.d",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find what was scheduled for {{blackout_time}}",
+    "check": {
+      "type": "flag",
+      "flag": "cron_found"
+    },
+    "reward": {
+      "trust": {
+        "tess": 1
+      }
+    },
+    "solved": [
+      "A cron job ran {{binary}} --halt-upstream at {{blackout_time}} on November 20th, as user {{entity}}.",
+      "And someone approved it: {{culprit_name}}, {{culprit_title}}.",
+      "Tess, on the radio: \"...so the blackout wasn't an accident.\""
+    ],
+    "failed": {
+      "text": [
+        "You fell asleep at the keyboard. The question will still be there tomorrow."
+      ]
+    }
+  },
+  "clues": [
+    {
+      "match": "approved: {{culprit_sig}}",
+      "flag": "cron_found",
+      "note": "/etc/cron.d/zz-maint ran '{{binary}} --halt-upstream' at {{blackout_time}} as {{entity}}. Approved by {{culprit_name}}."
+    }
+  ],
+  "hints": [
+    "The blackout was scheduled. Root's crontab isn't the only place scheduled jobs live.",
+    "System-wide scheduled jobs live in /etc/cron.d.",
+    "ls /etc/cron.d, then cat the file that isn't logrotate."
+  ]
+}

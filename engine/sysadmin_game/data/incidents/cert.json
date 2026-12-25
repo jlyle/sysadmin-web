@@ -1,0 +1,78 @@
+{
+  "title": "Expired",
+  "intro": [
+    "Dr. Sethi's tablets can't reach the records server. They all say the same thing: certificate expired."
+  ],
+  "set_services": {
+    "clinic-records": "failed"
+  },
+  "blockers": {
+    "clinic-records": {
+      "type": "file_contains",
+      "path": "/etc/pki/clinic/clinic.crt",
+      "text": "Not After : Nov 30 2027"
+    }
+  },
+  "files": {
+    "/etc/pki/clinic/clinic.crt": [
+      "-----BEGIN CERTIFICATE-----",
+      "Subject: CN=records.clinic.local",
+      "Not After : {{date}} 2026 00:00:00 GMT",
+      "-----END CERTIFICATE-----"
+    ],
+    "/root/renewed/README": [
+      "Renewed certs, staged before the blackout. Install with cp."
+    ],
+    "/root/renewed/clinic.crt": [
+      "-----BEGIN CERTIFICATE-----",
+      "Subject: CN=records.clinic.local",
+      "Not After : Nov 30 2027 00:00:00 GMT",
+      "-----END CERTIFICATE-----"
+    ]
+  },
+  "journal": {
+    "clinic-records": [
+      "{{date}} 00:00:01 vault clinic-records: TLS: certificate has expired (/etc/pki/clinic/clinic.crt)",
+      "{{date}} 00:00:01 vault clinic-records: a renewed certificate was staged in /root/renewed before the outage",
+      "{{date}} 00:00:01 vault systemd: clinic-records.service: Failed with result 'exit-code'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Dr. Sethi",
+      "subject": "tablets",
+      "body": [
+        "None of the clinic tablets can open records. They say the certificate expired. Is that something you can fix?",
+        "- Amir"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Install the renewed certificate and restart clinic-records",
+    "check": {
+      "type": "service_running",
+      "service": "clinic-records"
+    },
+    "reward": {
+      "trust": {
+        "sethi": 1
+      }
+    },
+    "solved": [
+      "The tablets reconnect one by one. Dr. Sethi: \"You're a wizard.\""
+    ],
+    "failed": {
+      "text": [
+        "The clinic worked from paper charts again."
+      ],
+      "trust": {
+        "sethi": -1
+      }
+    }
+  },
+  "hints": [
+    "The clinic's certificate expired. Its log says where a renewed one is waiting.",
+    "journalctl -u clinic-records points to /root/renewed. Copy the new certificate over the old one with cp.",
+    "cp /root/renewed/clinic.crt /etc/pki/clinic/clinic.crt, then systemctl start clinic-records"
+  ]
+}

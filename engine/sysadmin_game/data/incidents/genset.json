@@ -1,0 +1,56 @@
+{
+  "title": "Brownout",
+  "intro": [
+    "The grid dropped at {{blackout_time}}. The UPS is carrying the racks and has about 40 minutes left.",
+    "Somebody has to bring the generator up. That somebody is you.",
+    "New here? Try: help, mail, cat README"
+  ],
+  "set_services": {
+    "genset": "stopped"
+  },
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "genset",
+      "body": [
+        "Generator's fueled and ready. It didn't auto-start, no idea why.",
+        "Controller is on your rack. Service name is genset.",
+        "Start it from your end, then shed load. That thing tops out at 10 kW.",
+        "Everything you've got running adds up to more than that. Pick.",
+        "- Lou"
+      ]
+    },
+    {
+      "from": "Mayor Pruitt",
+      "subject": "priorities",
+      "body": [
+        "Radio first. Then the food ledger. Then the town hall portal.",
+        "I know the portal has zero visitors. Keep it up anyway. It looks good.",
+        "- Dana"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Start the generator and get the load under 10 kW",
+    "check": {
+      "type": "service_running",
+      "service": "genset"
+    },
+    "solved": [
+      "The generator coughs, catches, and settles into a low growl. UPS recharging.",
+      "Now look at 'power'. Get the total under 10 kW, then type endday."
+    ]
+  },
+  "clues": [
+    {
+      "match": "maintenance flag",
+      "flag": "saw_maint_flag",
+      "note": "Generator auto-start was inhibited by a 'maintenance flag'. Who set it?"
+    }
+  ],
+  "hints": [
+    "Everything is on battery until the generator runs. It has its own service.",
+    "systemctl list shows every service. Find the generator controller.",
+    "systemctl start genset, then systemctl stop something nobody needs (backup-nas is a good start)."
+  ]
+}

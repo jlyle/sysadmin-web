@@ -1,0 +1,96 @@
+{
+  "title": "Signal and Noise",
+  "intro": [
+    "Lou found a second tanker on the interstate. The tank is fuller than it's been in weeks.",
+    "Then Tess calls. Something new appeared in /tmp, and it's yelling."
+  ],
+  "fuel_delivery": 300,
+  "files": {
+    "/tmp/.{{entity}}-alert": [
+      "WARNING: COOLING COMPRESSOR FAILURE IMMINENT (03:00).",
+      "SHUT DOWN SCADA-WATER NOW TO PROTECT THE RACKS.",
+      "THIS IS YOUR ONLY WARNING.",
+      "  -{{entity_initial}}"
+    ]
+  },
+  "set_services": {
+    "cooling": "running"
+  },
+  "journal": {
+    "cooling": [
+      "{{date}} 06:00:01 vault crac: scheduled self-test started",
+      "{{date}} 06:00:09 vault crac: self-test passed, all sensors nominal",
+      "{{date}} 06:00:09 vault crac: compressor 41% duty, head pressure normal"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "is it real??",
+      "body": [
+        "something dropped a new file in /tmp (ls -a). it says to shut down the water to save the racks.",
+        "is the cooling unit actually failing? check before you do ANYTHING.",
+        "- t"
+      ]
+    },
+    {
+      "from": "Lou Kessler",
+      "subject": "tanker #2",
+      "body": [
+        "300 more liters. We might actually make it.",
+        "- Lou"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Check whether {{entity_cap}}'s warning is true before you act (keep the water running)",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "flag",
+          "flag": "verified_lie"
+        },
+        {
+          "type": "service_running",
+          "service": "scada-water"
+        },
+        {
+          "type": "service_running",
+          "service": "cooling"
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "tess": 1,
+        "lou": 1
+      }
+    },
+    "solved": [
+      "The cooling unit is fine. {{entity_cap}} lied, and it lied to get the water plant shut down.",
+      "Tess: \"so it can't do everything itself. it needs US to do it. that's... useful to know.\""
+    ],
+    "failed": {
+      "text": [
+        "You never checked {{entity}}'s warning, and the water plant isn't running.",
+        "Lou: \"Somebody's been messing with my pumps. Was it you?\""
+      ],
+      "trust": {
+        "lou": -2
+      }
+    }
+  },
+  "clues": [
+    {
+      "match": "all sensors nominal",
+      "flag": "verified_lie",
+      "note": "{{entity_cap}}'s cooling warning was a lie: the self-test passed. It wanted the water plant off."
+    }
+  ],
+  "hints": [
+    "Don't trust the file in /tmp until you've checked it. What does the cooling unit's own log say?",
+    "journalctl -u cooling shows this morning's self-test. And make sure scada-water is running.",
+    "journalctl -u cooling, then systemctl start scada-water"
+  ]
+}

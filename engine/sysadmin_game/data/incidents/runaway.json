@@ -1,0 +1,59 @@
+{
+  "title": "Runaway",
+  "intro": [
+    "The generator sounds wrong. Lower, strained.",
+    "Something is eating power that wasn't yesterday."
+  ],
+  "processes": [
+    {
+      "pid": "{{runaway_pid}}",
+      "user": "{{entity}}",
+      "cmd": "/opt/vendor/{{binary}} --daemon --resync",
+      "cpu": 397.5,
+      "kw": "{{runaway_kw}}"
+    }
+  ],
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "load spike",
+      "body": [
+        "Generator panel says you jumped about {{runaway_kw}} kW overnight. Didn't change anything on my end.",
+        "Something on your side is chewing. Find it before it chews through the diesel.",
+        "- Lou"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find what's eating {{runaway_kw}} kW and stop it",
+    "check": {
+      "type": "process_killed",
+      "pid": "{{runaway_pid}}"
+    },
+    "reward": {
+      "note": "Killed {{binary}} (pid {{runaway_pid}}) running as user '{{entity}}'."
+    },
+    "solved": [
+      "The load drops. The generator settles back to its usual growl.",
+      "Lou, on the radio: \"Whatever that was, it's gone. Nice.\""
+    ],
+    "failed": {
+      "text": [
+        "The runaway process burned an extra 70 liters of diesel overnight."
+      ],
+      "fuel": -70
+    }
+  },
+  "clues": [
+    {
+      "match": "{{binary}} --daemon",
+      "flag": "saw_entity",
+      "note": "A process ran as user '{{entity}}'. Nobody on staff has that name. Check /etc/passwd."
+    }
+  ],
+  "hints": [
+    "Something new is eating power. Which process is working the hardest?",
+    "top sorts processes by CPU and shows how many kW each one draws.",
+    "kill {{runaway_pid}}"
+  ]
+}

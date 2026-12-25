@@ -1,0 +1,340 @@
+{
+  "start_fuel": 700,
+  "services": {
+    "genset": {
+      "kw": 0.0,
+      "state": "running",
+      "pid": 210,
+      "owner": "-",
+      "desc": "Diesel generator controller"
+    },
+    "cooling": {
+      "kw": 2.5,
+      "state": "running",
+      "pid": 214,
+      "owner": "-",
+      "desc": "Vault CRAC cooling unit"
+    },
+    "sshd": {
+      "kw": 0.2,
+      "state": "running",
+      "pid": 301,
+      "owner": "-",
+      "desc": "OpenSSH server"
+    },
+    "scada-water": {
+      "kw": 2.0,
+      "state": "running",
+      "pid": 412,
+      "owner": "Lou Kessler",
+      "desc": "Water plant SCADA gateway"
+    },
+    "clinic-records": {
+      "kw": 1.5,
+      "state": "running",
+      "pid": 433,
+      "owner": "Dr. Amir Sethi",
+      "desc": "Clinic patient records"
+    },
+    "med-fridge": {
+      "kw": 1.0,
+      "state": "running",
+      "pid": 437,
+      "owner": "Dr. Amir Sethi",
+      "desc": "Clinic PDU circuit: medicine fridge"
+    },
+    "ems-radio": {
+      "kw": 1.5,
+      "state": "running",
+      "pid": 451,
+      "owner": "Mayor Dana Pruitt",
+      "desc": "Emergency radio relay"
+    },
+    "food-ledger": {
+      "kw": 1.0,
+      "state": "running",
+      "pid": 468,
+      "owner": "Mayor Dana Pruitt",
+      "desc": "Town food and supply ledger"
+    },
+    "townhall-web": {
+      "kw": 1.5,
+      "state": "running",
+      "pid": 470,
+      "owner": "Mayor Dana Pruitt",
+      "desc": "Town hall web portal"
+    },
+    "backup-nas": {
+      "kw": 2.0,
+      "state": "running",
+      "pid": 502,
+      "owner": "-",
+      "desc": "Nightly backup storage array"
+    }
+  },
+  "characters": {
+    "mayor": {
+      "name": "Mayor Pruitt",
+      "role": "runs the emergency council",
+      "wants": [
+        "ems-radio",
+        "food-ledger",
+        "townhall-web"
+      ],
+      "unhappy": "\"Why was %s dark last night? People noticed.\""
+    },
+    "sethi": {
+      "name": "Dr. Sethi",
+      "role": "the clinic's only doctor",
+      "wants": [
+        "clinic-records",
+        "med-fridge"
+      ],
+      "unhappy": "\"%s went down. I'm working blind.\""
+    },
+    "lou": {
+      "name": "Lou Kessler",
+      "role": "water plant, old friend",
+      "wants": [
+        "scada-water"
+      ],
+      "unhappy": "\"Lost %s overnight. I ran the pumps by hand.\""
+    },
+    "tess": {
+      "name": "Tess",
+      "role": "self-taught hacker kid",
+      "wants": [],
+      "requires_flag": "met_tess",
+      "unhappy": "%s"
+    }
+  },
+  "df": [
+    {
+      "fs": "/dev/sda1",
+      "size": "40G",
+      "used_pct": 38,
+      "mount": "/"
+    },
+    {
+      "fs": "/dev/sdb1",
+      "size": "8G",
+      "used_pct": 61,
+      "mount": "/var/lib/clinic",
+      "full_if": "/var/lib/clinic/logs/debug.log"
+    },
+    {
+      "fs": "/dev/sdc1",
+      "size": "500G",
+      "used_pct": 12,
+      "mount": "/srv",
+      "full_if": "/srv/exports/ledger.csv"
+    }
+  ],
+  "dirs": [
+    "/tmp",
+    "/var/run",
+    "/home",
+    "/root"
+  ],
+  "files": {
+    "/root/README": [
+      "If you are reading this, something has gone very wrong.",
+      "",
+      "This vault runs everything {{town}} has left:",
+      "  water plant, clinic, emergency radio, food ledger.",
+      "",
+      "The generator tops out at 10 kW. Every service costs power.",
+      "  power             - see the budget",
+      "  systemctl list    - see every service",
+      "  systemctl stop X  - shed load",
+      "",
+      "When the day's problem is handled and the load fits, type: endday",
+      "Good luck. - the last admin (also you)"
+    ],
+    "/etc/hostname": [
+      "vault"
+    ],
+    "/etc/motd": [
+      "{{town}} County IT. Authorized use only.",
+      "Unauthorized use will be reported to... well. Somebody."
+    ],
+    "/etc/passwd": [
+      "root:x:0:0:root:/root:/bin/bash",
+      "daemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin",
+      "sshd:x:110:65534::/run/sshd:/usr/sbin/nologin",
+      "{{culprit_user}}:x:1001:1001:{{culprit_name}} (DISABLED):/home/{{culprit_user}}:/usr/sbin/nologin",
+      "vendor:x:1002:1002:{{vendor}} maintenance:/opt/vendor:/bin/sh",
+      "{{entity}}:x:1337:1337::/nonexistent:/usr/sbin/nologin"
+    ],
+    "/etc/cron.d/logrotate": [
+      "0 4 * * * root /usr/sbin/logrotate /etc/logrotate.conf"
+    ],
+    "/var/spool/cron/root": [
+      "# m h dom mon dow command",
+      "0 2 * * * /usr/local/bin/backup.sh"
+    ],
+    "/usr/local/bin/backup.sh": [
+      "#!/bin/sh",
+      "# nightly backup to the NAS. nobody has checked these restores in a year.",
+      "rsync -a /srv /var/lib/clinic backup-nas:/pool/nightly/"
+    ],
+    "/var/log/syslog": [
+      "Nov 20 {{blackout_time}}:00 vault kernel: eth1: link up 1000Mbps ({{vendor_slug}}-uplink)",
+      "Nov 20 {{blackout_time}}:00 vault CRON[8812]: ({{entity}}) CMD (/opt/vendor/{{binary}} --halt-upstream)",
+      "Nov 20 {{blackout_time}}:01 vault {{binary}}[8813]: upstream halt acknowledged",
+      "Nov 20 {{blackout_time}}:02 vault genset: utility power lost",
+      "Nov 20 {{blackout_time}}:02 vault genset: auto-start inhibited (maintenance flag set)",
+      "Nov 20 {{blackout_time}}:02 vault ups: on battery, est. runtime 40 min",
+      "Nov 20 {{blackout_time}}:09 vault kernel: eth1: link down"
+    ],
+    "/opt/vendor/README": [
+      "{{vendor}} SmartSync agent v2.3",
+      "Keeps county load data in sync with the regional grid operator.",
+      "Support contract: EXPIRED"
+    ],
+    "/opt/vendor/{{binary}}": "@@BINARY@@",
+    "/home/{{culprit_user}}/.plan": "{{culprit_plan}}"
+  },
+  "journal": {
+    "genset": [
+      "Nov 20 {{blackout_time}}:02 vault genset: utility power lost",
+      "Nov 20 {{blackout_time}}:02 vault genset: auto-start inhibited (maintenance flag set)"
+    ],
+    "cooling": [
+      "Nov 20 04:20:11 vault crac: supply air 19.8C, return 27.1C"
+    ],
+    "sshd": [
+      "Nov 19 22:01:44 vault sshd[301]: Server listening on 0.0.0.0 port 22."
+    ],
+    "scada-water": [
+      "Nov 20 04:15:40 vault scada: lost upstream telemetry, running local control"
+    ],
+    "clinic-records": [
+      "Nov 20 04:16:02 vault clinic-records: database online"
+    ],
+    "med-fridge": [
+      "Nov 20 04:16:05 vault pdu: outlet 7 (med-fridge) 4.1C"
+    ],
+    "ems-radio": [
+      "Nov 20 04:17:30 vault ems-radio: relay up on 155.205 MHz"
+    ],
+    "food-ledger": [
+      "Nov 20 04:18:00 vault food-ledger: ledger online, 412 items"
+    ],
+    "townhall-web": [
+      "Nov 20 04:18:20 vault httpd: townhall portal serving (0 visitors, internet down)"
+    ],
+    "backup-nas": [
+      "Nov 20 02:00:01 vault backup-nas: nightly job OK (last restore test: never)"
+    ]
+  },
+  "act1_end": [
+    "=== END OF ACT 1: BROWNOUT ===",
+    "",
+    "Ten days. {{town}} is still breathing, and you know three things:",
+    "  1. The blackout was scheduled, not accidental.",
+    "  2. {{culprit_name}} approved the job that caused it.",
+    "  3. Something called {{entity}} wants it finished.",
+    "",
+    "=== ACT 2: FAULT ISOLATION ===",
+    "Here is where you stand with the people of {{town}}:"
+  ],
+  "ending_out_of_fuel": [
+    "=== GRACEFUL SHUTDOWN ===",
+    "The generator coughs twice and goes quiet. The racks spin down one by one.",
+    "You sit in the dark for a while, then climb the vault stairs into daylight.",
+    "Somebody hands you a cup of coffee. It's cold. It's perfect.",
+    "",
+    "You ran out of diesel. Type 'reset --yes' to try again."
+  ],
+  "act2_end": [
+    "=== END OF ACT 2: FAULT ISOLATION ===",
+    "",
+    "Twenty-two days. You know what {{entity}} is now: a failsafe, armed on purpose,",
+    "eight days from making the blackout permanent. The abort token is in a field kit,",
+    "and {{culprit_name}} has the kit.",
+    "",
+    "=== ACT 3: RECOVERY ===",
+    "Here is where you stand with the people of {{town}}:"
+  ],
+  "endings": {
+    "uptime": [
+      "=== ENDING: UPTIME ===",
+      "",
+      "At 09:14 on day 30 the lights come on across {{town}}. Not generator light. Grid light.",
+      "People come out of their houses and just stand in the street, looking up.",
+      "{{culprit_name}}'s name is in the county paper by the weekend. The town knows what happened, and who kept it alive.",
+      "Lou brings coffee to the vault. Hot, this time. Dr. Sethi brings the first refrigerated insulin in a month.",
+      "You shut down the generator yourself. It's the best sound you've heard all year."
+    ],
+    "root_cause": [
+      "=== ENDING: ROOT CAUSE ===",
+      "",
+      "The grid comes back on day 30, and the town comes back with it.",
+      "But a month of choices doesn't switch off with the lights. Some people remember the night you left them in the dark,",
+      "and they're not ready to thank you for anything.",
+      "The truth about the blackout comes out in pieces, never quite all of it.",
+      "You fixed the system. The people will take longer. You write it all up in a postmortem nobody asks for."
+    ],
+    "air_gap": [
+      "=== ENDING: AIR GAP ===",
+      "",
+      "{{entity_cap}} is dead, and so is the uplink. You made sure of both.",
+      "{{town}} runs on its own now: solar on the school roof, a hydro wheel Lou rebuilt, the generator for emergencies.",
+      "No regional grid, no {{vendor}}, nobody outside who can flip a switch on you again.",
+      "It's a smaller life. People seem to like it. Tess runs the network now, and you get to retire."
+    ],
+    "graceful_shutdown": [
+      "=== ENDING: GRACEFUL SHUTDOWN ===",
+      "",
+      "You power everything down in order, the way you were taught: services, storage, cooling, generator.",
+      "The vault goes silent. You climb the stairs into the daylight for the first time in a month.",
+      "Somebody hands you a cup of coffee. It's cold. It's perfect.",
+      "Whatever happens next, it's someone else's on-call. You've earned your retirement."
+    ]
+  },
+  "act3_end": [
+    "",
+    "=== ACT 4: HARDENING ===",
+    "It's over. Now make sure it can never happen again.",
+    "Here is where you stand with the people of {{town}}:"
+  ],
+  "epilogues": {
+    "uptime": [
+      "=== EPILOGUE ===",
+      "",
+      "The audit report runs forty pages. Thirty-nine are about {{vendor}}. One is about you.",
+      "It says the regional grid should copy what {{town}} did, and it uses your name."
+    ],
+    "root_cause": [
+      "=== EPILOGUE ===",
+      "",
+      "The audit is clean. The town is slower to heal.",
+      "But Lou starts bringing coffee again in January, and in February Dr. Sethi says thank you, quietly, in the clinic hallway.",
+      "It's enough. It's more than enough."
+    ],
+    "air_gap": [
+      "=== EPILOGUE ===",
+      "",
+      "{{town}} stays an island, and a well-locked one. No outside grid, no vendor, no backdoors.",
+      "Kids at the school learn to read journalctl before they learn to drive."
+    ],
+    "graceful_shutdown": [
+      "=== EPILOGUE ===",
+      "",
+      "You walked out once, and they called you back. You came, and you fixed what was left.",
+      "Some people only need to be asked."
+    ]
+  },
+  "epilogue_retire": [
+    "",
+    "Your last day in the vault is quiet. You leave the second chair where it is, closer to the keyboard.",
+    "Tess walks you to the stairs. \"I'll call if it breaks.\" \"It will.\" \"I know. That's the fun part.\"",
+    "Outside it's bright and cold, and you have nowhere at all to be. Happy retirement."
+  ],
+  "epilogue_stay": [
+    "",
+    "One more year becomes two. Tess runs the night shift now, and she's better at it than you were.",
+    "Some mornings you just sit in the second chair and drink the coffee Lou brings. It's always hot."
+  ]
+}

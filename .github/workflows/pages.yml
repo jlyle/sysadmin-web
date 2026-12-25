@@ -1,0 +1,56 @@
+name: Publish web game
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test tools
+        run: pip install playwright
+      - name: Build site
+        run: python tools/build.py
+      - name: Engine bridge tests
+        run: python -m unittest -v tests.test_bridge
+      - name: Browser tests (page + bridge)
+        run: CHROME=$(which google-chrome) python -m unittest -v tests.test_web
+      - name: Real Pyodide test
+        run: CHROME=$(which google-chrome) SYSADMIN_PYODIDE_TEST=1 python -m unittest -v tests.test_pyodide
+      - name: Keep the screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshot
+          path: dist-screenshot.png
+          if-no-files-found: ignore
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

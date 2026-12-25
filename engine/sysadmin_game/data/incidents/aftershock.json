@@ -1,0 +1,66 @@
+{
+  "title": "Aftershock",
+  "intro": [
+    "Day eleven. You wake to silence.",
+    "The generator has stopped, and the racks are on battery again."
+  ],
+  "set_services": {
+    "genset": "stopped"
+  },
+  "blockers": {
+    "genset": "/etc/genset/maintenance.flag"
+  },
+  "files": {
+    "/etc/genset/maintenance.flag": [
+      "set-by: {{entity}}",
+      "reason: isolation-hold",
+      "do-not-remove: true"
+    ]
+  },
+  "journal": {
+    "genset": [
+      "{{date}} 04:02:11 vault genset: stop requested by uid 1337 ({{entity}})",
+      "{{date}} 04:02:11 vault genset: start refused: maintenance flag /etc/genset/maintenance.flag present"
+    ]
+  },
+  "fuel_delivery": 450,
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "a whole tanker",
+      "body": [
+        "Good news first: found a fuel tanker parked at the rail yard. 450 liters, already in your tank.",
+        "Bad news: your generator just shut itself off. I didn't touch it.",
+        "- Lou"
+      ]
+    },
+    {
+      "from": "Tess",
+      "subject": "it's back",
+      "body": [
+        "{{entity}} did something to the generator overnight. check its log.",
+        "remember the 'maintenance flag' from day one? i bet it's a file.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Get the generator running again",
+    "check": {
+      "type": "service_running",
+      "service": "genset"
+    },
+    "reward": {
+      "note": "{{entity_cap}} can stop the generator by dropping /etc/genset/maintenance.flag."
+    },
+    "solved": [
+      "The generator turns over and catches. Somewhere above you, Lou cheers over the radio.",
+      "{{entity_cap}} can reach the generator controller. That's new, and it's bad."
+    ]
+  },
+  "hints": [
+    "The generator won't start. Its log says what's stopping it.",
+    "journalctl -u genset names a flag file. Remove it, then start the generator.",
+    "rm /etc/genset/maintenance.flag, then systemctl start genset"
+  ]
+}

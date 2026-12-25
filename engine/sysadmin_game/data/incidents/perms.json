@@ -1,0 +1,75 @@
+{
+  "title": "Permission Denied",
+  "intro": [
+    "The water plant's control service crashed at dawn, and it won't come back."
+  ],
+  "set_services": {
+    "scada-water": "failed"
+  },
+  "blockers": {
+    "scada-water": {
+      "type": "not",
+      "check": {
+        "type": "file_mode",
+        "path": "/etc/scada/pumps.conf",
+        "mode": "000"
+      }
+    }
+  },
+  "files": {
+    "/etc/scada/pumps.conf": [
+      "# pump station config",
+      "station2.flow=auto",
+      "station3.flow=auto",
+      "watchdog=30s"
+    ]
+  },
+  "modes": {
+    "/etc/scada/pumps.conf": "000"
+  },
+  "journal": {
+    "scada-water": [
+      "{{date}} 05:30:12 vault scada: cannot open /etc/scada/pumps.conf: Permission denied",
+      "{{date}} 05:30:12 vault scada: (file mode changed at 05:29 by uid 1337)",
+      "{{date}} 05:30:12 vault systemd: scada-water.service: Failed with result 'exit-code'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "pumps again",
+      "body": [
+        "SCADA's down. Pumps on manual. Again.",
+        "- Lou"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Fix the permissions on the pump config and start scada-water",
+    "check": {
+      "type": "service_running",
+      "service": "scada-water"
+    },
+    "reward": {
+      "trust": {
+        "lou": 1
+      }
+    },
+    "solved": [
+      "The pumps go back on auto. {{entity_cap}} locked that file on purpose. uid 1337 is its account."
+    ],
+    "failed": {
+      "text": [
+        "Lou ran the pumps by hand all night."
+      ],
+      "trust": {
+        "lou": -2
+      }
+    }
+  },
+  "hints": [
+    "The service can't read its config. Who changed that file?",
+    "ls -l /etc/scada shows the file's permissions: nobody can read it. chmod sets them back.",
+    "chmod 644 /etc/scada/pumps.conf, then systemctl start scada-water"
+  ]
+}

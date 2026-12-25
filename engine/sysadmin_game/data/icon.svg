@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="20" fill="#030805"/>
+  <rect x="10" y="10" width="108" height="108" rx="12" fill="none" stroke="#1c8f3c" stroke-width="4"/>
+  <text x="22" y="62" font-family="monospace" font-size="34" font-weight="bold" fill="#33ff66">root</text>
+  <text x="22" y="98" font-family="monospace" font-size="34" font-weight="bold" fill="#33ff66">#_</text>
+</svg>

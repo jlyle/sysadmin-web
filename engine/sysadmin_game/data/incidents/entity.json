@@ -1,0 +1,58 @@
+{
+  "title": "{{entity_cap}}",
+  "intro": [
+    "Something wrote to /tmp overnight. Nobody should be able to write to your server.",
+    "Tess says hidden files start with a dot, and plain ls won't show them."
+  ],
+  "files": {
+    "/tmp/.{{entity}}": "{{entity_lines}}",
+    "/tmp/sess_8f1c": [
+      "empty session file"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "check /tmp",
+      "body": [
+        "something keeps writing to /tmp on your box. i can see the inode count changing lol",
+        "use ls -a. hidden files start with a dot.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find what was left in /tmp",
+    "check": {
+      "type": "flag",
+      "flag": "entity_msg"
+    },
+    "reward": {
+      "trust": {
+        "tess": 1
+      }
+    },
+    "solved": [
+      "Your hands are cold on the keyboard.",
+      "Whatever {{entity}} is, it can write to your server, and it wants the lights to stay off.",
+      "Type endday to close out Act 1."
+    ],
+    "failed": {
+      "text": [
+        "You didn't look in /tmp. {{entity_cap}} noticed."
+      ]
+    }
+  },
+  "clues": [
+    {
+      "match": "{{entity_key}}",
+      "flag": "entity_msg",
+      "note": "/tmp/.{{entity}} says {{entity_summary}}."
+    }
+  ],
+  "hints": [
+    "Something is writing to /tmp. Hidden files start with a dot, and plain ls skips them.",
+    "ls -a /tmp shows hidden files.",
+    "cat /tmp/.{{entity}}"
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "title": "Thermal",
+  "intro": [
+    "You wake up sweating. That's not a good sign in a server vault.",
+    "The cooling unit's fan has stopped."
+  ],
+  "set_services": {
+    "cooling": "failed"
+  },
+  "journal": {
+    "cooling": [
+      "{{date}} 04:41:09 vault crac: fan2 tach 0 rpm",
+      "{{date}} 04:41:10 vault crac: high head pressure, compressor lockout",
+      "{{date}} 04:41:10 vault crac: lockout requires manual service restart",
+      "{{date}} 04:41:10 vault systemd: cooling.service: Failed with result 'signal'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "your AC",
+      "body": [
+        "Walked past the county building. The cooling unit on the roof isn't spinning.",
+        "Those old units lock out on high pressure. Usually a restart clears it.",
+        "If the room passes 35C overnight, things start shutting themselves off.",
+        "- Lou"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Get the cooling unit running again",
+    "check": {
+      "type": "service_running",
+      "service": "cooling"
+    },
+    "reward": {
+      "trust": {
+        "lou": 1
+      }
+    },
+    "solved": [
+      "Somewhere above you, a fan grinds and then whirs. The room starts to cool.",
+      "Lou: \"Told you.\""
+    ],
+    "failed": {
+      "text": [
+        "You slept through the heat alarms."
+      ]
+    }
+  },
+  "hints": [
+    "The cooling unit failed. Its log says what it needs.",
+    "journalctl -u cooling shows the cooling unit's log.",
+    "systemctl restart cooling"
+  ]
+}

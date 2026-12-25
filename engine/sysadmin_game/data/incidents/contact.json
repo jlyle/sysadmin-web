@@ -1,0 +1,77 @@
+{
+  "title": "An Offer",
+  "intro": [
+    "A message is waiting in your mail. The sender's name stops you cold."
+  ],
+  "mail": [
+    {
+      "from": "{{culprit_name}}",
+      "subject": "let's talk",
+      "body": [
+        "I know you found the cron job. I know what it looks like.",
+        "It isn't what you think. I can explain everything, and I know where",
+        "the county keeps its emergency diesel. 150 liters, tonight.",
+        "All I need is a way into the vault server. One SSH key. That's it.",
+        "",
+        "Answer with: reply yes   or   reply no",
+        "- {{culprit_name_first}}"
+      ]
+    }
+  ],
+  "decision": {
+    "prompt": "{{culprit_name}} wants an SSH key on your server, in exchange for diesel and answers.",
+    "options": {
+      "yes": {
+        "label": "give them a key to the server",
+        "text": [
+          "You add their key to /home/{{culprit_user}}/.ssh/authorized_keys.",
+          "An hour later, Lou radios: 150 liters of diesel showed up at the county garage. No note.",
+          "Tess, on channel 4: \"you did WHAT.\""
+        ],
+        "flags": [
+          "gave_culprit_access"
+        ],
+        "fuel": 150,
+        "trust": {
+          "tess": -1
+        },
+        "files": {
+          "/home/{{culprit_user}}/.ssh/authorized_keys": [
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIK9f2{{seed}}x7Qe {{culprit_user}}@fieldkit"
+          ]
+        },
+        "note": "Gave {{culprit_name}} an SSH key (/home/{{culprit_user}}/.ssh/authorized_keys). Got 150 L of diesel."
+      },
+      "no": {
+        "label": "tell them no",
+        "text": [
+          "You type one word back: no.",
+          "The reply comes fast: \"You'll regret that. Ask {{entity}} what happens on day 30.\"",
+          "Mayor Pruitt, when you tell her: \"Good. We don't negotiate with whoever did this.\""
+        ],
+        "flags": [
+          "refused_culprit"
+        ],
+        "trust": {
+          "mayor": 1,
+          "tess": 1
+        },
+        "note": "Refused {{culprit_name}}'s offer. They mentioned 'day 30'."
+      }
+    }
+  },
+  "incident": {
+    "title": "Answer {{culprit_name}}",
+    "check": {
+      "type": "decided"
+    },
+    "solved": [
+      "Whatever happens now, you chose it."
+    ]
+  },
+  "hints": [
+    "Someone is waiting on an answer. Read your mail.",
+    "This is a choice, not a puzzle. Answer with reply yes or reply no.",
+    "reply no is the cautious answer. reply yes gets you diesel, and a risk."
+  ]
+}

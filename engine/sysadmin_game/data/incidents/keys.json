@@ -1,0 +1,111 @@
+{
+  "title": "Keys Under the Mat",
+  "intro": [
+    "Item 2. Locked accounts don't stop SSH keys. Anyone with a key in an authorized_keys file can still get in."
+  ],
+  "files": {
+    "/root/.ssh/authorized_keys": [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIvault{{seed}}admin root@vault (yours, keep it)"
+    ],
+    "/opt/vendor/.ssh/authorized_keys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABvendor{{seed}} {{vendor_slug}}-support"
+    ],
+    "/var/lib/{{entity}}/.ssh/authorized_keys": [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI{{entity}}{{seed}} failsafe@{{vendor_slug}}"
+    ],
+    "/home/{{culprit_user}}/.ssh/authorized_keys": [
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI{{culprit_user}}{{seed}} {{culprit_user}}@fieldkit"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Margaret Okafor",
+      "subject": "audit, item 2 of 4",
+      "body": [
+        "Item 2: remove every planted SSH key. Keep only root's own key.",
+        "Don't trust me or your memory to list them. find / -name authorized_keys will.",
+        "- M. Okafor"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find every authorized_keys file and remove all but root's",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "file_removed",
+          "path": "/opt/vendor/.ssh/authorized_keys"
+        },
+        {
+          "type": "file_removed",
+          "path": "/var/lib/{{entity}}/.ssh/authorized_keys"
+        },
+        {
+          "type": "file_removed",
+          "path": "/home/{{culprit_user}}/.ssh/authorized_keys"
+        },
+        {
+          "type": "file_exists",
+          "path": "/root/.ssh/authorized_keys"
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "tess": 1
+      }
+    },
+    "solved": [
+      "Three planted keys gone, and yours is still there. Okafor: \"Item 2, done.\"",
+      "One of them was in /var/lib/{{entity}}. You'd never have looked there."
+    ],
+    "failed": {
+      "text": [
+        "Planted keys are still on the server. Okafor's report gets another red line."
+      ],
+      "trust": {
+        "mayor": -1
+      }
+    }
+  },
+  "hints": [
+    "Keys can be hidden anywhere. Search the whole filesystem for them.",
+    "find / -name authorized_keys lists every one. Remove all except /root/.ssh/authorized_keys.",
+    "rm /opt/vendor/.ssh/authorized_keys, then rm /var/lib/{{entity}}/.ssh/authorized_keys, then rm /home/{{culprit_user}}/.ssh/authorized_keys"
+  ],
+  "variants": [
+    {
+      "flag": "final_airgap",
+      "merge": {
+        "mail": [
+          {
+            "from": "Lou Kessler",
+            "subject": "keys",
+            "body": [
+              "The old checklist says: remove every planted SSH key, keep only root's own.",
+              "Tess says find / -name authorized_keys will list them all.",
+              "- Lou"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "flag": "final_shutdown",
+      "merge": {
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "keys",
+            "body": [
+              "scary thing #2: ssh keys. there's more than one planted and i don't know where.",
+              "find / -name authorized_keys. keep root's, kill the rest.",
+              "- t"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

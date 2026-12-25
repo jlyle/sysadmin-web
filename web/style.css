@@ -1,0 +1,84 @@
+/* Sysadmin at the End of the World - web version */
+
+:root { --font: "DejaVu Sans Mono", "Liberation Mono", "Cascadia Mono", Menlo, Consolas, monospace; }
+
+body.theme-green {
+	--bg: #030805; --fg: #33ff66; --dim: #1f8f3a; --sys: #5cff85; --hi: #d7ffd7;
+	--warn: #ffd700; --err: #ff5f5f; --char: #87d7ff; --glow: rgba(51, 255, 102, 0.25);
+}
+body.theme-amber {
+	--bg: #0a0600; --fg: #ffaf00; --dim: #af5f00; --sys: #ffbf33; --hi: #ffd7af;
+	--warn: #ffff00; --err: #ff5f5f; --char: #d7af87; --glow: rgba(255, 175, 0, 0.25);
+}
+body.theme-plain {
+	--bg: #111111; --fg: #dddddd; --dim: #888888; --sys: #ffffff; --hi: #ffffff;
+	--warn: #ffffff; --err: #ffffff; --char: #ffffff; --glow: transparent;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+	background: var(--bg); color: var(--fg);
+	font: 16px/1.35 var(--font);
+	text-shadow: 0 0 4px var(--glow);
+}
+[hidden] { display: none !important; }
+.dim { color: var(--dim); }
+
+/* ---------------------------------------------------------------- title screen */
+
+#title {
+	min-height: 100%; display: flex; flex-direction: column; align-items: center;
+	justify-content: center; padding: 2rem 1rem; text-align: center;
+}
+#logo { margin: 0; text-align: left; color: var(--sys); font-size: clamp(9px, 2.6vw, 18px); line-height: 1.15; }
+.subtitle { margin: 0.4rem 0 1.2rem; color: var(--hi); letter-spacing: 0.08em; }
+#save-info { min-height: 1.35em; margin: 0 0 1rem; }
+.panel { display: flex; flex-direction: column; align-items: center; gap: 0.55rem; }
+.panel p { margin: 0.2rem 0; }
+.panel .heading { color: var(--sys); font-weight: bold; margin-top: 0.6rem; }
+.row { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; }
+#title button {
+	font: inherit; color: var(--fg); background: transparent; cursor: pointer;
+	border: 1px solid var(--dim); border-radius: 3px; padding: 0.45rem 1rem; min-width: 15rem;
+	text-shadow: inherit;
+}
+.row button { min-width: 7rem !important; }
+#title button u { text-decoration: none; color: var(--hi); font-weight: bold; }
+#title button:hover, #title button:focus-visible {
+	background: var(--fg); color: var(--bg); border-color: var(--fg); outline: none; text-shadow: none;
+}
+#title button:hover u, #title button:focus-visible u { color: var(--bg); }
+#title button.on { border-color: var(--fg); box-shadow: inset 0 0 0 1px var(--fg); color: var(--hi); }
+#title button:disabled { opacity: 0.4; cursor: wait; }
+#seed {
+	font: inherit; color: var(--hi); background: transparent; border: 1px solid var(--dim);
+	padding: 0.4rem; width: 10rem; text-align: center;
+}
+table { border-collapse: collapse; text-align: left; }
+td { padding: 0.05rem 0.8rem; vertical-align: top; }
+td:first-child { color: var(--hi); white-space: nowrap; }
+#status { min-height: 1.35em; margin-top: 1.2rem; }
+.foot { font-size: 0.8rem; margin-top: 1.5rem; }
+
+/* ---------------------------------------------------------------- terminal */
+
+#term {
+	height: 100%; overflow-y: auto; padding: 0.6rem 0.8rem 2rem; cursor: text;
+}
+#out, #line { white-space: pre-wrap; overflow-wrap: anywhere; }
+#out div { min-height: 1.35em; }
+#line { display: flex; flex-wrap: wrap; align-items: baseline; }
+#prompt { white-space: pre; }
+#cmd {
+	flex: 1; min-width: 6ch; font: inherit; color: var(--hi); background: transparent;
+	border: 0; outline: none; padding: 0; caret-color: var(--fg); text-shadow: inherit;
+}
+.s-dim { color: var(--dim); }
+.s-sys { color: var(--sys); font-weight: bold; }
+.s-hi { color: var(--hi); }
+.s-warn { color: var(--warn); }
+.s-err { color: var(--err); }
+.s-char { color: var(--char); }
+.s-cmd { color: var(--hi); }
+#measure { position: absolute; visibility: hidden; white-space: pre; }

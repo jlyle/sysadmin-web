@@ -1,0 +1,107 @@
+{
+  "title": "The Last Command",
+  "intro": [
+    "Day thirty. The morning is very quiet.",
+    "Everything you've done for a month comes down to one command."
+  ],
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "it's your call",
+      "body": [
+        "reply restore: stop {{entity}} for good and reconnect to the regional grid.",
+        "reply airgap: stop {{entity}}, but keep {{town}} on its own. no grid, no outside.",
+        "reply shutdown: power everything down. walk out. let someone else decide.",
+        "whatever you pick, i'm glad it was you down there.",
+        "- t"
+      ]
+    },
+    {
+      "from": "Mayor Pruitt",
+      "subject": "Day 30",
+      "body": [
+        "The council will back whatever you decide. You've earned that.",
+        "- Dana"
+      ]
+    }
+  ],
+  "decision": {
+    "prompt": "Day 30. What do you do?",
+    "options": {
+      "restore": {
+        "label": "stop the failsafe and reconnect to the regional grid",
+        "requires": [
+          {
+            "check": {
+              "type": "file_contains",
+              "path": "/opt/vendor/{{entity}}/abort.token",
+              "text": "{{abort_token}}"
+            },
+            "why": "the real abort token isn't installed in /opt/vendor/{{entity}}/abort.token (see /root/fieldkit)"
+          },
+          {
+            "check": {
+              "type": "service_running",
+              "service": "uplink"
+            },
+            "why": "the uplink isn't running (restore /etc/uplink/uplink.conf from /var/backups/uplink, then start it)"
+          },
+          {
+            "check": {
+              "type": "not",
+              "check": {
+                "type": "service_running",
+                "service": "{{entity}}"
+              }
+            },
+            "why": "{{entity}} is still running (systemctl disable {{entity}}, and remove its watchdog in /etc/cron.d)"
+          }
+        ],
+        "text": [
+          "You type the command and press Enter.",
+          "{{entity_upper}}: ABORT ACCEPTED. ISOLATION CANCELLED.",
+          "eth1: link up 1000Mbps (region-east)."
+        ],
+        "flags": [
+          "final_restore"
+        ]
+      },
+      "airgap": {
+        "label": "stop the failsafe, but keep the town on its own",
+        "text": [
+          "You leave eth1 down and lock the uplink config away.",
+          "{{town}} stays an island. Your island."
+        ],
+        "flags": [
+          "final_airgap"
+        ],
+        "set_services": {
+          "uplink": "stopped"
+        }
+      },
+      "shutdown": {
+        "label": "power everything down and walk out",
+        "text": [
+          "One by one, you stop the services. The racks spin down. The generator coughs and goes quiet."
+        ],
+        "flags": [
+          "final_shutdown"
+        ]
+      }
+    }
+  },
+  "incident": {
+    "title": "Make the final choice",
+    "check": {
+      "type": "decided"
+    },
+    "solved": [
+      "It's done. Type endday."
+    ]
+  },
+  "hints": [
+    "This is the last choice. Read your mail.",
+    "reply restore needs the real abort token installed, the uplink running and {{entity}} stopped. airgap and shutdown don't.",
+    "reply restore, reply airgap, or reply shutdown"
+  ]
+}

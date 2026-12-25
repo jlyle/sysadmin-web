@@ -1,0 +1,86 @@
+{
+  "title": "Swarm",
+  "intro": [
+    "Load jumped 3 kW overnight, and this time it isn't one process. It's a crowd."
+  ],
+  "processes": [
+    {
+      "pid": "{{swarm_pid1}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/{{binary}}-worker --shard 1",
+      "cpu": 88.0,
+      "kw": 0.5
+    },
+    {
+      "pid": "{{swarm_pid2}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/{{binary}}-worker --shard 2",
+      "cpu": 91.0,
+      "kw": 0.5
+    },
+    {
+      "pid": "{{swarm_pid3}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/{{binary}}-worker --shard 3",
+      "cpu": 87.5,
+      "kw": 0.5
+    },
+    {
+      "pid": "{{swarm_pid4}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/{{binary}}-worker --shard 4",
+      "cpu": 90.2,
+      "kw": 0.5
+    },
+    {
+      "pid": "{{swarm_pid5}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/{{binary}}-worker --shard 5",
+      "cpu": 89.9,
+      "kw": 0.5
+    },
+    {
+      "pid": "{{swarm_pid6}}",
+      "user": "vendor",
+      "cmd": "/opt/vendor/{{binary}}-worker --shard 6",
+      "cpu": 92.4,
+      "kw": 0.5
+    }
+  ],
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "again?",
+      "body": [
+        "Generator's working too hard again. Three kW extra. Same as last time?",
+        "- Lou"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Stop every {{binary}}-worker process",
+    "check": {
+      "type": "processes_killed"
+    },
+    "reward": {
+      "trust": {
+        "lou": 1
+      }
+    },
+    "solved": [
+      "Six workers, gone in one command. The generator settles down.",
+      "Tess: \"pkill. the lazy sysadmin's best friend.\""
+    ],
+    "failed": {
+      "text": [
+        "The workers ran all night and burned an extra 70 liters of diesel."
+      ],
+      "fuel": -70
+    }
+  },
+  "hints": [
+    "Something started a whole crowd of processes. top shows them.",
+    "Killing them one at a time works, but pkill stops every process whose command matches a name.",
+    "pkill {{binary}}-worker"
+  ]
+}

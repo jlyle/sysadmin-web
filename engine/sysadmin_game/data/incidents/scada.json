@@ -1,0 +1,56 @@
+{
+  "title": "Low Pressure",
+  "intro": [
+    "Lou's voice on the radio is tight.",
+    "\"Pressure's falling across town. The SCADA box stopped talking to my pumps.\""
+  ],
+  "set_services": {
+    "scada-water": "failed"
+  },
+  "journal": {
+    "scada-water": [
+      "{{date}} 04:12:51 vault scada: watchdog timeout talking to pump station 2",
+      "{{date}} 04:12:51 vault scada: entering fail-safe, all pumps to manual",
+      "{{date}} 04:12:52 vault systemd: scada-water.service: Failed with result 'watchdog'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Lou Kessler",
+      "subject": "water",
+      "body": [
+        "SCADA dropped at 4 a.m. I'm running pumps by hand and I'm getting old.",
+        "Check its logs and kick it. Please.",
+        "- Lou"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Bring scada-water back up",
+    "check": {
+      "type": "service_running",
+      "service": "scada-water"
+    },
+    "reward": {
+      "trust": {
+        "lou": 1
+      }
+    },
+    "solved": [
+      "Lou: \"There it is. Pumps are back on auto. I'm going to sleep for a week.\""
+    ],
+    "failed": {
+      "text": [
+        "Lou ran the pumps by hand all night. He's not happy."
+      ],
+      "trust": {
+        "lou": -2
+      }
+    }
+  },
+  "hints": [
+    "The water plant's control service crashed. Read its log, then bring it back.",
+    "journalctl -u scada-water shows what happened. systemctl can start it again.",
+    "systemctl start scada-water"
+  ]
+}

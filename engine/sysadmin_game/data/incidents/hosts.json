@@ -1,0 +1,74 @@
+{
+  "title": "Wrong Number",
+  "intro": [
+    "The town's tablets are connecting to the ledger... except the address they reach isn't your server."
+  ],
+  "files": {
+    "/etc/hosts": [
+      "127.0.0.1   localhost",
+      "10.0.0.10   vault vault.local",
+      "{{attack_ip}}   ledger.local ledger   # added by vendor",
+      "10.0.0.53   resolver.local"
+    ]
+  },
+  "journal": {
+    "food-ledger": [
+      "{{date}} 09:01:12 vault food-ledger: sync peer ledger.local resolved to {{attack_ip}} (expected 10.0.0.10)"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "hosts file",
+      "body": [
+        "someone added a line to /etc/hosts that sends 'ledger.local' to {{attack_ip}}. that's the {{attack_place}}.",
+        "no editor, i know. grep -v prints every line EXCEPT the ones that match. write that to a new file, then move it into place.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Remove the poisoned line from /etc/hosts (keep the rest)",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "file_contains",
+          "path": "/etc/hosts",
+          "text": "127.0.0.1   localhost"
+        },
+        {
+          "type": "not",
+          "check": {
+            "type": "file_contains",
+            "path": "/etc/hosts",
+            "text": "{{attack_ip}}"
+          }
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "tess": 1,
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "ledger.local points home again, and the rest of the file is untouched.",
+      "Tess: \"grep -v and mv. you could do this for a living. oh wait.\""
+    ],
+    "failed": {
+      "text": [
+        "The tablets synced with the {{attack_place}} all night. Who knows what they sent."
+      ],
+      "trust": {
+        "mayor": -1
+      }
+    }
+  },
+  "hints": [
+    "One line in /etc/hosts is bad. You need to remove just that line.",
+    "grep -v prints every line except the matches. Send that to a new file with >, then mv it over /etc/hosts.",
+    "grep -v {{attack_ip}} /etc/hosts > /tmp/hosts, then mv /tmp/hosts /etc/hosts"
+  ]
+}

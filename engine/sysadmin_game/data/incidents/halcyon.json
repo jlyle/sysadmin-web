@@ -1,0 +1,63 @@
+{
+  "title": "{{entity_cap}}",
+  "intro": [
+    "Tess has been quiet for two days. This morning she calls before sunrise.",
+    "\"I don't think {{entity}} is a person. I think it's a program. Look in /opt/vendor.\""
+  ],
+  "files": {
+    "/opt/vendor/{{entity}}/README": [
+      "{{entity_upper}}: automated grid-isolation failsafe ({{vendor}})",
+      "Armed by: {{binary}} --halt-upstream",
+      "Behavior: holds the county off the regional grid for 30 days,",
+      "          then makes the isolation permanent and deletes the uplink.",
+      "Override: requires the abort token from the {{vendor}} field kit.",
+      "Field kit custodian: {{culprit_sig}}"
+    ],
+    "/opt/vendor/{{entity}}/state": [
+      "isolation_started=Nov 20",
+      "isolation_day=22",
+      "isolation_permanent_at_day=30",
+      "abort_token=NOT_PRESENT"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "/opt/vendor",
+      "body": [
+        "there's a folder in /opt/vendor named after it. read everything in there.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Find out what {{entity}} really is",
+    "check": {
+      "type": "flag",
+      "flag": "found_failsafe"
+    },
+    "reward": {
+      "trust": {
+        "tess": 1
+      }
+    },
+    "solved": [
+      "{{entity_cap}} was never a person. It's a failsafe, and someone armed it on purpose.",
+      "In eight days, on day 30, it makes the blackout permanent.",
+      "The only way to stop it is an abort token, and {{culprit_name}} has the kit it's in.",
+      "Type endday to close out Act 2."
+    ]
+  },
+  "clues": [
+    {
+      "match": "grid-isolation failsafe",
+      "flag": "found_failsafe",
+      "note": "{{entity_cap}} is a {{vendor}} failsafe. It makes the isolation permanent on day 30 unless someone uses the abort token. {{culprit_name}} has the field kit."
+    }
+  ],
+  "hints": [
+    "Tess thinks {{entity}} is a program. Programs live in /opt.",
+    "ls /opt/vendor shows a folder named after it. Read the files inside.",
+    "cat /opt/vendor/{{entity}}/README"
+  ]
+}

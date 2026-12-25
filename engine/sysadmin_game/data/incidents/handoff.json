@@ -1,0 +1,75 @@
+{
+  "title": "Handoff",
+  "intro": [
+    "Day thirty-six. The vault is quiet, clean, and locked down.",
+    "Tess is sitting in the second chair, the one she's been sitting in for weeks. She's ready. Are you?"
+  ],
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "so...",
+      "body": [
+        "i've been thinking. you've been doing this alone for a month. you said you were three years from retirement.",
+        "i can take it from here. or you can stay and i'll keep learning. either way is ok.",
+        "",
+        "reply retire   (hand me the keys)",
+        "reply stay     (one more year?)",
+        "- t"
+      ]
+    },
+    {
+      "from": "Mayor Pruitt",
+      "subject": "the council",
+      "body": [
+        "The council voted to make the vault a real job, with a real salary, for whoever runs it.",
+        "Your call who that is.",
+        "- Dana"
+      ]
+    }
+  ],
+  "decision": {
+    "prompt": "Do you hand the vault to Tess?",
+    "options": {
+      "retire": {
+        "label": "hand Tess the keys and retire",
+        "text": [
+          "You write the root password on an index card and slide it across the desk.",
+          "Tess reads it, laughs, and changes it immediately. Good. She's ready."
+        ],
+        "set": {
+          "handoff": "retire"
+        },
+        "trust": {
+          "tess": 2
+        }
+      },
+      "stay": {
+        "label": "stay on, and keep teaching Tess",
+        "text": [
+          "\"One more year,\" you say. Tess grins and pulls the second chair a little closer to the keyboard."
+        ],
+        "set": {
+          "handoff": "stay"
+        },
+        "trust": {
+          "tess": 1,
+          "mayor": 1
+        }
+      }
+    }
+  },
+  "incident": {
+    "title": "Decide who runs the vault from here",
+    "check": {
+      "type": "decided"
+    },
+    "solved": [
+      "Type endday one last time."
+    ]
+  },
+  "hints": [
+    "Tess and the mayor are both waiting on you. Read your mail.",
+    "This is your choice: reply retire or reply stay.",
+    "reply retire (Tess takes over) or reply stay (you keep the job)"
+  ]
+}

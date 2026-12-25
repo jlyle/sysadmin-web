@@ -1,0 +1,159 @@
+{
+  "title": "Inside",
+  "intro": [
+    "At 02:40 your phone buzzes. Tess, on channel 4: \"someone is ON your server. right now.\""
+  ],
+  "processes": [
+    {
+      "pid": "{{intruder_pid1}}",
+      "user": "vendor",
+      "cmd": "sshd: vendor@pts/1 (from {{attack_ip}})",
+      "cpu": 0.4,
+      "kw": 0.2
+    },
+    {
+      "pid": "{{intruder_pid2}}",
+      "user": "vendor",
+      "cmd": "/tmp/.cache/scan --sweep 10.0.0.0/16",
+      "cpu": 188.0,
+      "kw": 1.5
+    }
+  ],
+  "files": {
+    "/opt/vendor/.ssh/authorized_keys": [
+      "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQC7{{seed}}Zr intruder@{{attack_place_slug}}"
+    ]
+  },
+  "journal": {
+    "sshd": [
+      "{{date}} 02:38:51 vault sshd[9120]: Accepted publickey for vendor from {{attack_ip}} port 51770 ssh2",
+      "{{date}} 02:38:51 vault sshd[9120]: pam_unix(sshd:session): session opened for user vendor"
+    ]
+  },
+  "mail": [
+    {
+      "from": "Tess",
+      "subject": "INTRUDER",
+      "body": [
+        "someone logged in as 'vendor' with an ssh key from {{attack_ip}}. that's the {{attack_place}} again.",
+        "kill their processes AND delete the key they used, or they just log back in.",
+        "ps shows them. their key is in that user's .ssh folder.",
+        "- t"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Throw the intruder out and lock the door behind them",
+    "check": {
+      "type": "all",
+      "checks": [
+        {
+          "type": "processes_killed"
+        },
+        {
+          "type": "file_removed",
+          "path": "/opt/vendor/.ssh/authorized_keys"
+        }
+      ]
+    },
+    "reward": {
+      "trust": {
+        "tess": 1,
+        "mayor": 1
+      }
+    },
+    "solved": [
+      "The session drops. The key is gone. Whoever was at the {{attack_place}} is locked out.",
+      "Tess: \"nice. that was actually kind of cool.\""
+    ],
+    "failed": {
+      "text": [
+        "The intruder stayed on your server all night. You don't know what they took."
+      ],
+      "trust": {
+        "mayor": -1
+      }
+    }
+  },
+  "clues": [
+    {
+      "match": "Accepted publickey for",
+      "flag": "saw_intruder",
+      "note": "Day 20: someone logged in over SSH with a planted key. Kill their processes, delete the key."
+    }
+  ],
+  "hints": [
+    "Someone is logged in. Find their processes, and find how they got in.",
+    "ps shows the intruder's processes. journalctl -u sshd shows which account and key they used.",
+    "kill {{intruder_pid1}} {{intruder_pid2}}, then rm /opt/vendor/.ssh/authorized_keys"
+  ],
+  "variants": [
+    {
+      "flag": "gave_culprit_access",
+      "merge": {
+        "intro": [
+          "At 02:40 your phone buzzes. Tess, on channel 4: \"that key you gave {{culprit_name_first}}? it's being used. RIGHT NOW.\""
+        ],
+        "processes": [
+          {
+            "pid": "{{intruder_pid1}}",
+            "user": "{{culprit_user}}",
+            "cmd": "sshd: {{culprit_user}}@pts/0 (from {{attack_ip}})",
+            "cpu": 0.4,
+            "kw": 0.2
+          },
+          {
+            "pid": "{{intruder_pid2}}",
+            "user": "{{culprit_user}}",
+            "cmd": "/home/{{culprit_user}}/.cache/uplink-wipe --target {{vendor_slug}}",
+            "cpu": 201.0,
+            "kw": 1.5
+          }
+        ],
+        "files": {},
+        "journal": {
+          "sshd": [
+            "{{date}} 02:38:51 vault sshd[9120]: Accepted publickey for {{culprit_user}} from {{attack_ip}} port 51770 ssh2",
+            "{{date}} 02:38:51 vault sshd[9120]: pam_unix(sshd:session): session opened for user {{culprit_user}}"
+          ]
+        },
+        "mail": [
+          {
+            "from": "Tess",
+            "subject": "told you",
+            "body": [
+              "{{culprit_name_first}} is logged in with the key you gave them and running something called uplink-wipe.",
+              "kill their processes AND delete that key, or they'll just come back.",
+              "- t"
+            ]
+          }
+        ],
+        "incident": {
+          "title": "Throw {{culprit_name}} out and take back the key you gave them",
+          "check": {
+            "type": "all",
+            "checks": [
+              {
+                "type": "processes_killed"
+              },
+              {
+                "type": "file_removed",
+                "path": "/home/{{culprit_user}}/.ssh/authorized_keys"
+              }
+            ]
+          },
+          "solved": [
+            "The session drops. The key is gone. {{culprit_name}} is locked out of your server.",
+            "In /home/{{culprit_user}}/.cache you find what uplink-wipe was for: deleting the uplink's config.",
+            "They didn't want to help. They wanted the uplink gone for good."
+          ]
+        },
+        "hints": [
+          "{{culprit_name}} is using the key you gave them. Find their processes, then take the key back.",
+          "ps shows their processes. The key lives in /home/{{culprit_user}}/.ssh.",
+          "kill {{intruder_pid1}} {{intruder_pid2}}, then rm /home/{{culprit_user}}/.ssh/authorized_keys"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "title": "Silent Radio",
+  "intro": [
+    "The emergency radio relay is dead air.",
+    "Three volunteer firefighters are out on the east road with no way to call in."
+  ],
+  "set_services": {
+    "ems-radio": "failed"
+  },
+  "blockers": {
+    "ems-radio": "/var/run/ems-radio.lock"
+  },
+  "files": {
+    "/var/run/ems-radio.lock": [
+      "pid=451",
+      "# stale lock from before the crash"
+    ]
+  },
+  "journal": {
+    "ems-radio": [
+      "{{date}} 05:02:17 vault ems-radio: relay process crashed (signal 11)",
+      "{{date}} 05:02:18 vault ems-radio: another instance is running (lock file /var/run/ems-radio.lock exists)",
+      "{{date}} 05:02:18 vault systemd: ems-radio.service: Failed with result 'exit-code'."
+    ]
+  },
+  "mail": [
+    {
+      "from": "Mayor Pruitt",
+      "subject": "URGENT radio",
+      "body": [
+        "The relay is down and I have people out on the east road.",
+        "I don't care what else you turn off. Get the radio back.",
+        "- Dana"
+      ]
+    }
+  ],
+  "incident": {
+    "title": "Get ems-radio back on the air",
+    "check": {
+      "type": "service_running",
+      "service": "ems-radio"
+    },
+    "reward": {
+      "trust": {
+        "mayor": 2
+      }
+    },
+    "solved": [
+      "The relay crackles to life. \"Engine 2 to base, we read you. Thank God.\"",
+      "Mayor Pruitt: \"I owe you one. A big one.\""
+    ],
+    "failed": {
+      "text": [
+        "The firefighters walked back in the dark. The mayor is furious."
+      ],
+      "trust": {
+        "mayor": -2
+      }
+    }
+  },
+  "hints": [
+    "The radio relay won't start. Its log says why.",
+    "journalctl -u ems-radio mentions a lock file left behind by the crash.",
+    "rm /var/run/ems-radio.lock, then systemctl start ems-radio"
+  ]
+}
